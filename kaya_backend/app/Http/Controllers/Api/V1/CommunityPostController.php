@@ -368,13 +368,13 @@ class CommunityPostController extends Controller
             Extra reach on the board is promotion, and promotion is what a
             top-up buys - see the Free vs Top-up checklist.
         */
-        $toppedUp = $user->hasToppedUp();
+        $toppedUp = $user->canUse('board_posts');
         $cap = $toppedUp ? 3 : 1;
 
         if ($live >= $cap) {
             return $this->fail($toppedUp
                 ? 'You already have three posts up or waiting. Take one down to post another.'
-                : 'Free accounts can have one post up at a time. Top up any amount to have up to three.', 422);
+                : 'You can have one post up at a time. Top up with a package that includes more board posts to have up to three.', 422);
         }
 
         /*

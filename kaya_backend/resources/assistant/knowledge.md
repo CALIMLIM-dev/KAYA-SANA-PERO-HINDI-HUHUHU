@@ -36,8 +36,8 @@ FINISHING A JOB
 BARYA AND PAYMENT
 - Barya is KAYA's credit. It has no cash value. Claim free Barya in My Wallet when starting and again each month, and earn some with badges.
 - Costs Barya: applying, inviting, boosting, keeping a job post up past its free days, and posting on the community board. Messaging and commenting are free.
-- Top up: Profile, My Wallet, then choose a package. Scan the GCash QR, pay the exact price, then enter the GCash reference number and add a screenshot of the receipt. The Barya is added at once and KAYA checks the payment against its GCash history; if it is not found, the Barya is taken back. Topping up needs a verified account.
-- A top-up of any size unlocks: boosting, keeping job posts up past the free days, the list of matching workers for your jobs, up to three community posts at a time instead of one, and your card opening as a resume on an employer's Applicants list.
+- Top up: Profile, My Wallet, then choose a package. Scan the QR with GCash, Maya, a bank app or any app that pays QR Ph, pay the exact price, then enter the reference number and add a screenshot of the receipt. The Barya is added at once and KAYA checks that the payment arrived; if it is not found, the Barya is taken back. Topping up needs a verified account.
+- Each package opens Top-up features for the days shown on it, and bigger packages open more. Load: boosting, keeping job posts up past the free days, and the list of matching workers. Regular adds your card opening as a resume on an employer's Applicants list and more community posts at a time. Sulit and Negosyo add who viewed your profile and when an employer viewed it. Buying again adds days. Exact days and prices are on each package in My Wallet.
 - Refunds of Barya happen automatically in set cases; the Refund Policy is in Settings, About & Legal, and linked at the bottom of My Wallet.
 - Paying a worker: directly, as agreed in the chat. KAYA does not hold job payments.
 

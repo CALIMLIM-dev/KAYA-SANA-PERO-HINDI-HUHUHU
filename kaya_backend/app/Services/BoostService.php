@@ -63,9 +63,9 @@ class BoostService
             it: the two Boost buttons refuse with this message, and posting
             as urgent catches it like a thin wallet and posts unboosted.
         */
-        if (! $user->hasToppedUp()) {
+        if (! $user->canUse('boost')) {
             throw new \App\Exceptions\TopUpRequiredException(
-                'Boosting is for accounts that have topped up. Top up any amount to boost as often as you like.'
+                'Boosting is a Top-up feature. Top up to boost.'
             );
         }
 

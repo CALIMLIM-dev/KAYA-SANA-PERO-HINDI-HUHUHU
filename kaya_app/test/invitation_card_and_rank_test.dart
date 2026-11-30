@@ -102,7 +102,7 @@ void main() {
     expect(find.text('Bautista Builders and General Services'), findsOneWidget);
     expect(find.textContaining('Rosa Bautista'), findsOneWidget);
     expect(find.text('Electrical Works'), findsOneWidget);
-    expect(find.text('₱800 - ₱1200 per day'), findsOneWidget);
+    expect(find.text('₱800 - ₱1200 · Daily-Based'), findsOneWidget);
     expect(find.text('Nancayasan, Urdaneta City, Pangasinan'), findsOneWidget);
     expect(find.text('Oct 8 – 12'), findsOneWidget);
     expect(find.text('For 2 people'), findsOneWidget);

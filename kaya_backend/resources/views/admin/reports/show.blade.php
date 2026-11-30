@@ -106,6 +106,11 @@
                     <h3 class="{{ $heading }}">Attached Evidence</h3>
                     <div class="mt-3 flex flex-wrap gap-3">
                         @foreach ($report->evidence as $i => $path)
+                            @if (\App\Models\Report::isVideo($path))
+                                <video controls preload="metadata" class="w-full max-w-md rounded-lg border border-slate-200 bg-black"
+                                       src="{{ route('admin.reports.evidence', [$report, $i]) }}"></video>
+                                @continue
+                            @endif
                             <a href="{{ route('admin.reports.evidence', [$report, $i]) }}" target="_blank" rel="noopener" class="{{ $thumb }}">
                                 <img src="{{ route('admin.reports.evidence', [$report, $i]) }}" alt="Evidence photo {{ $i + 1 }}" class="w-full h-full object-cover">
                             </a>

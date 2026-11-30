@@ -568,18 +568,26 @@ class User extends Authenticatable
         }
     }
 
-    /** Bought barya at least once. See CreditTransaction::toppedUpAmong. */
+    /*
+        Top-up features running now: any package's pass. A pass ends, and a
+        top-up taken back because the money never arrived takes its pass with
+        it. See TopUpPass.
+    */
     public function hasToppedUp(): bool
     {
-        // A top-up taken back because the money never arrived does not count.
-        return CreditTransaction::query()
-            ->where('user_id', $this->id)
-            ->where('reason', CreditTransaction::REASON_TOPUP)
-            ->whereNotIn('id', CreditTransaction::query()
-                ->where('user_id', $this->id)
-                ->where('reason', CreditTransaction::REASON_TOPUP_REVERSED)
-                ->select('refunds_transaction_id'))
-            ->exists();
+        return $this->passLevel() >= 1;
+    }
+
+    /** The highest package level running now, 0 for none. */
+    public function passLevel(): int
+    {
+        return TopUpPass::levelOf($this->id);
+    }
+
+    /** Whether a Top-up feature is open: see config kaya.passes.features. */
+    public function canUse(string $feature): bool
+    {
+        return $this->passLevel() >= (int) config("kaya.passes.features.{$feature}", 1);
     }
 
     /*

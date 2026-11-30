@@ -126,4 +126,10 @@ class Report extends Model
 
         return $query->orderByRaw("{$case} DESC")->orderBy('created_at');
     }
+
+    /** A video among the evidence, told apart by its kind of file. */
+    public static function isVideo(string $path): bool
+    {
+        return in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), ['mp4', 'mov', 'qt', '3gp', '3gpp', 'webm', 'mkv'], true);
+    }
 }

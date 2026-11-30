@@ -16,6 +16,7 @@ import '../../../data/services/api_client.dart';
 import '../../../providers/application_provider.dart';
 import '../../../providers/invitation_provider.dart';
 import '../../../core/utils/json_parse.dart';
+import '../../../data/models/job_model.dart';
 
 /*
     One invitation, as the worker sees it.
@@ -180,7 +181,7 @@ class _InvitationCardState extends State<InvitationCard> {
               Icons.payments_outlined,
               budget == null
                   ? 'Payment to be discussed'
-                  : period == null ? budget : '$budget $period',
+                  : period == null ? budget : '$budget · $period',
               strong: budget != null,
             ),
             if (place.isNotEmpty) _fact(Icons.location_on_outlined, place),
@@ -481,13 +482,8 @@ class _InvitationCardState extends State<InvitationCard> {
     );
   }
 
-  /// "per day", "per hour", "contract".
-  String? _period(String raw) => switch (raw) {
-        'daily' || 'day' => 'per day',
-        'hourly' || 'hour' => 'per hour',
-        'project' => 'contract',
-        _ => null,
-      };
+  /// "Daily-Based", "Hourly-Based", "Contract-Based".
+  String? _period(String raw) => Job.payBasis(raw);
 
   /// "Oct 8", "Oct 8 – 12", "Oct 30 – Nov 2", with the start time on a
   /// single day. Null for a job posted before scheduling existed.

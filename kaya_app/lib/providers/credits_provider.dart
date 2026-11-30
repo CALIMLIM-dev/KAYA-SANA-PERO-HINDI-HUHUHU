@@ -16,7 +16,21 @@ class CreditPackage {
     required this.credits,
     required this.amountPhp,
     this.playProductId,
+    this.fullPhp,
+    this.badge,
+    this.passDays = 0,
+    this.perks = const [],
   });
+
+  /// The price before a sale, when there is one.
+  final double? fullPhp;
+
+  /// "10% OFF", or a word an admin chose, such as "Best Value".
+  final String? badge;
+
+  /// How long the Top-up features it opens last, and what they are.
+  final int passDays;
+  final List<String> perks;
 
   /// The product to buy in Google Play when billing is 'play'.
   final String? playProductId;
@@ -35,6 +49,10 @@ class CreditPackage {
         credits: asIntOrNull(json['credits']) ?? 0,
         amountPhp: asDoubleOrNull(json['amount_php']) ?? 0,
         playProductId: json['play_product_id'] as String?,
+        fullPhp: asDoubleOrNull(json['full_php']),
+        badge: (json['badge'] as String?)?.trim().isEmpty ?? true ? null : json['badge'] as String,
+        passDays: asIntOrNull(json['pass_days']) ?? 0,
+        perks: ((json['perks'] as List?) ?? const []).map((p) => '$p').toList(),
       );
 }
 
@@ -111,10 +129,15 @@ class CreditsProvider with ChangeNotifier {
   List<ComparisonRow> _comparison = const [];
 
   bool get hasToppedUp => _hasToppedUp;
+
+  /// When the Top-up features running now end, if any are.
+  DateTime? get passUntil => _passUntil;
+  DateTime? _passUntil;
   List<ComparisonRow> get comparison => _comparison;
 
   @visibleForTesting
-  void seedComparison(List<ComparisonRow> rows, {bool hasToppedUp = false}) {
+  void seedComparison(List<ComparisonRow> rows, {bool hasToppedUp = false, DateTime? passUntil}) {
+    _passUntil = passUntil;
     _comparison = rows;
     _hasToppedUp = hasToppedUp;
     _hasLoadedOnce = true;
@@ -255,6 +278,7 @@ class CreditsProvider with ChangeNotifier {
       };
 
       _hasToppedUp = data['has_topped_up'] == true;
+      _passUntil = DateTime.tryParse('${(data['pass'] as Map?)?['until'] ?? ''}')?.toLocal();
       _comparison = ((data['comparison'] as List?) ?? const [])
           .whereType<Map>()
           .map((r) => ComparisonRow(

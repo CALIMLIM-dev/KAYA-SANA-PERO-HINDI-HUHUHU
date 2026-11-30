@@ -127,8 +127,13 @@ class CreditController extends Controller
             ],
             'monthly_grant' => (int) config('kaya.credits.monthly_grant'),
 
-            // Any top-up, ever. What the Top-up column of the checklist means.
+            // Top-up features running now, from any package's pass.
             'has_topped_up' => $user->hasToppedUp(),
+            // Which package level is running, and until when.
+            'pass' => ($level = $user->passLevel()) > 0 ? [
+                'level' => $level,
+                'until' => \App\Models\TopUpPass::until($user->id)?->toIso8601String(),
+            ] : null,
             // Paying by GCash QR: the code to scan, whose name is on it, and
             // the top-up still being checked, if any (one at a time).
             'gcash' => \App\Services\GcashTopUp::open() ? [
@@ -170,8 +175,16 @@ class CreditController extends Controller
                 'credits' => $p->credits,
                 // Centavos for arithmetic, pesos for display. The client should
                 // never divide by 100 itself and get a rounding argument.
-                'amount_centavos' => $p->amount_centavos,
+                'amount_centavos' => $p->priceCentavos(),
                 'amount_php' => $p->amountPhp(),
+                // On sale: the price before, the percent off, and a word for it.
+                'full_php' => $p->discount_percent > 0 ? $p->amount_centavos / 100 : null,
+                'discount_percent' => $p->discount_percent,
+                'badge' => $p->badge ?: ($p->discount_percent > 0 ? $p->discount_percent . '% OFF' : null),
+                // The Top-up features it opens, and for how long.
+                'level' => $p->level,
+                'pass_days' => $p->pass_days,
+                'perks' => $p->perks(),
                 // The product to buy in Google Play when billing is 'play'.
                 'play_product_id' => $p->play_product_id,
             ]),

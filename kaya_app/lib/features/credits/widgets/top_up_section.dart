@@ -13,8 +13,9 @@ import 'plan_comparison.dart';
     screen. Here they are one card: a header that says whether this account
     has it, the Free and Top-up table, then the packages.
 
-    Any package, once, and it never expires - that is the whole rule
-    (User::hasToppedUp on the server), so the header says exactly that.
+    Each package adds Barya and opens Top-up features for its days, and a
+    bigger one opens more (TopUpPass on the server). Each card says what it
+    gives, so the difference in price has a reason on the same card.
 */
 class TopUpSection extends StatelessWidget {
   const TopUpSection({
@@ -22,6 +23,7 @@ class TopUpSection extends StatelessWidget {
     required this.packages,
     required this.rows,
     required this.hasToppedUp,
+    this.passUntil,
     required this.buying,
     required this.onBuy,
     this.priceFor,
@@ -34,6 +36,9 @@ class TopUpSection extends StatelessWidget {
   final List<CreditPackage> packages;
   final List<ComparisonRow> rows;
   final bool hasToppedUp;
+
+  /// When the Top-up features running now end.
+  final DateTime? passUntil;
   final bool buying;
   final void Function(CreditPackage package) onBuy;
 
@@ -138,9 +143,9 @@ class TopUpSection extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  hasToppedUp
-                      ? 'On your account. It never expires.'
-                      : 'Buy any package once. It never expires.',
+                  hasToppedUp && passUntil != null
+                      ? 'Your Top-up features run until ${_date(passUntil!)}.'
+                      : 'Each package opens Top-up features for a number of days.',
                   style: TextStyle(
                     fontSize: 12.5,
                     color: Colors.white.withValues(alpha: 0.88),
@@ -177,27 +182,32 @@ class TopUpSection extends StatelessWidget {
     );
   }
 
-  /// Two across where they fit, one across on the narrowest phones.
-  Widget _grid() {
-    return LayoutBuilder(builder: (context, constraints) {
-      const gap = 10.0;
-      final columns = constraints.maxWidth >= 240 ? 2 : 1;
-      final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+  static const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-      return Wrap(
-        spacing: gap,
-        runSpacing: gap,
-        children: [
-          for (final p in packages)
-            SizedBox(width: width, child: _packageTile(p)),
+  static String _date(DateTime d) => '${_months[d.month - 1]} ${d.day}, ${d.year}';
+
+  static String _peso(double v) => '₱${v.toStringAsFixed(0)}';
+
+  /// One package a row, each saying what it gives.
+  Widget _grid() {
+    return Column(
+      children: [
+        for (final (i, p) in packages.indexed) ...[
+          if (i > 0) const SizedBox(height: 10),
+          _packageTile(p),
         ],
-      );
-    });
+      ],
+    );
   }
 
   Widget _packageTile(CreditPackage package) {
+    // Google Play's own price when buying through Play; a sale shows only
+    // where KAYA sets the price.
+    final playPrice = priceFor?.call(package);
+    final onSale = playPrice == null && package.fullPhp != null;
+
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
       decoration: BoxDecoration(
         color: AppColors.primary.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(12),
@@ -208,38 +218,72 @@ class TopUpSection extends StatelessWidget {
         children: [
           Row(
             children: [
+              Expanded(
+                child: Text(
+                  package.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.neutral900),
+                ),
+              ),
+              if (package.badge != null && (playPrice == null || package.fullPhp == null)) _badge(package.badge!),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
               const Icon(Credits.icon, color: AppColors.primary, size: 18),
-              const SizedBox(width: 6),
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
+              const SizedBox(width: 4),
+              Text(
+                '${package.credits} ${Credits.plural}',
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.neutral900),
+              ),
+              const Spacer(),
+              if (onSale)
+                Padding(
+                  padding: const EdgeInsets.only(right: 6, bottom: 2),
                   child: Text(
-                    '${package.credits}',
+                    _peso(package.fullPhp!),
                     style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.neutral900,
-                      height: 1.1,
+                      fontSize: 13,
+                      color: AppColors.neutral500,
+                      decoration: TextDecoration.lineThrough,
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 4),
-              const Text(
-                Credits.plural,
-                style: TextStyle(fontSize: 12.5, color: AppColors.neutral600),
+              Text(
+                playPrice ?? _peso(package.amountPhp),
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.neutral900),
               ),
             ],
           ),
-          const SizedBox(height: 4),
-          Text(
-            package.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12, color: AppColors.neutral500),
-          ),
-          const SizedBox(height: 10),
+          if (package.passDays > 0) ...[
+            const SizedBox(height: 10),
+            Text(
+              'Top-up features for ${package.passDays} ${package.passDays == 1 ? 'day' : 'days'}',
+              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.neutral700),
+            ),
+            const SizedBox(height: 4),
+            for (final perk in package.perks)
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(top: 1),
+                      child: Icon(Icons.check, size: 15, color: AppColors.primary),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(perk, style: const TextStyle(fontSize: 12.5, color: AppColors.neutral700, height: 1.3)),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+          const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
@@ -248,21 +292,35 @@ class TopUpSection extends StatelessWidget {
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
                 elevation: 0,
-                padding: const EdgeInsets.symmetric(vertical: 9),
+                padding: const EdgeInsets.symmetric(vertical: 10),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 textStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
               ),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                // Google Play's own price when buying through Play.
-                child: Text(priceFor?.call(package) ?? '₱${package.amountPhp.toStringAsFixed(0)}'),
-              ),
+              child: Text('Buy for ${playPrice ?? _peso(package.amountPhp)}'),
             ),
           ),
         ],
       ),
     );
   }
+
+  /// "10% OFF" or the admin's own word, beside the name.
+  Widget _badge(String text) => Container(
+        margin: const EdgeInsets.only(left: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: AppColors.primary,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.local_offer_outlined, size: 12, color: Colors.white),
+            const SizedBox(width: 4),
+            Text(text, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
+          ],
+        ),
+      );
 
   Widget _noPackages() {
     return Container(

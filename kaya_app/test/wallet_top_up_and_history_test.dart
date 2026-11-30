@@ -32,9 +32,11 @@ void main() {
   ];
 
   const packages = [
-    CreditPackage(id: 1, name: 'Starter', credits: 50, amountPhp: 50),
-    CreditPackage(id: 2, name: 'Regular', credits: 120, amountPhp: 100),
-    CreditPackage(id: 3, name: 'Business Starter', credits: 600, amountPhp: 600),
+    CreditPackage(id: 1, name: 'Load', credits: 25, amountPhp: 50, passDays: 7,
+        perks: ['Boost your job posts and your profile', 'Keep a job post up longer']),
+    CreditPackage(id: 2, name: 'Regular', credits: 60, amountPhp: 90, fullPhp: 100, badge: '10% OFF', passDays: 30,
+        perks: ['Boost your job posts and your profile', 'Your full profile shown to employers when you apply']),
+    CreditPackage(id: 3, name: 'Business Starter', credits: 600, amountPhp: 600, badge: 'Best Value', passDays: 30),
   ];
 
   List<CreditEntry> entries() {
@@ -93,6 +95,7 @@ void main() {
         packages: packages,
         rows: rows,
         hasToppedUp: toppedUp,
+        passUntil: toppedUp ? DateTime(2026, 12, 30) : null,
         buying: false,
         onBuy: onBuy ?? (_) {},
       );
@@ -100,25 +103,42 @@ void main() {
   testWidgets('the checklist and the packages are one card', (tester) async {
     await pump(tester, topUp());
 
-    expect(find.text('Buy any package once. It never expires.'), findsOneWidget);
+    expect(find.text('Each package opens Top-up features for a number of days.'), findsOneWidget);
     expect(find.text('Boost a job or profile to the top (8 barya, 3 days)'),
         findsOneWidget);
     expect(find.text('₱600'), findsOneWidget);
     expect(find.text('Active'), findsNothing);
   });
 
+  /*
+      The panel: the features and benefits of each package told apart, to
+      justify the price differences. Each card says what it gives and for how
+      long, and a sale shows the old price and how much is off.
+  */
+  testWidgets('each package says what it gives, for how long, and any sale', (tester) async {
+    await pump(tester, topUp());
+
+    expect(find.text('Top-up features for 7 days'), findsOneWidget);
+    expect(find.text('Top-up features for 30 days'), findsNWidgets(2));
+    expect(find.text('Your full profile shown to employers when you apply'), findsOneWidget);
+    expect(find.text('10% OFF'), findsOneWidget);
+    expect(find.text('₱100'), findsOneWidget, reason: 'the old price, crossed out');
+    expect(find.text('Buy for ₱90'), findsOneWidget);
+    expect(find.text('Best Value'), findsOneWidget);
+  });
+
   testWidgets('an account that topped up is told it has it', (tester) async {
     await pump(tester, topUp(toppedUp: true));
 
     expect(find.text('Active'), findsOneWidget);
-    expect(find.text('On your account. It never expires.'), findsOneWidget);
+    expect(find.text('Your Top-up features run until Dec 30, 2026.'), findsOneWidget);
   });
 
   testWidgets('a package button buys that package', (tester) async {
     CreditPackage? bought;
     await pump(tester, topUp(onBuy: (p) => bought = p));
 
-    await tester.tap(find.text('₱100'));
+    await tester.tap(find.text('Buy for ₱90'));
     expect(bought?.id, 2);
   });
 

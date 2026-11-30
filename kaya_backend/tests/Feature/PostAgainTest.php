@@ -108,7 +108,7 @@ class PostAgainTest extends TestCase
         $end = now()->addDays($days - 1)->toDateString();
 
         // Past the free days, so topped up first, like any post.
-        $topUp = fn (User $u) => app(CreditLedger::class)->credit($u, 10, CreditTransaction::REASON_TOPUP);
+        $topUp = fn (User $u) => app(CreditLedger::class)->credit($u, 10, CreditTransaction::REASON_TOPUP) && $this->topUp($u);
         $topUp($this->employer);
         $this->postAgain($this->ended(), ['end_date' => $end])->assertCreated();
         $again = 60 - CreditWallet::where('user_id', $this->employer->id)->value('balance');

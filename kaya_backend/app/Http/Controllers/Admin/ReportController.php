@@ -210,7 +210,13 @@ class ReportController extends Controller
 
         abort_if(blank($path) || ! $disk->exists($path), 404);
 
-        return $disk->response($path);
+        // A file on this server: sent in pieces as the player asks, so a video
+        // can be skipped through instead of downloaded whole first.
+        try {
+            return response()->file($disk->path($path));
+        } catch (\Throwable) {
+            return $disk->response($path);
+        }
     }
 
     public function replyEvidence(Report $report, int $index)

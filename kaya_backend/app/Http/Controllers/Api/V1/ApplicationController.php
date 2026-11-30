@@ -325,7 +325,7 @@ class ApplicationController extends Controller
             opened your profile" - a top-up benefit. Read from the views KAYA
             already records when a profile is opened; one query for the list.
         */
-        $openedBy = $user->hasToppedUp()
+        $openedBy = $user->canUse('views')
             ? \App\Models\ProfileView::where('viewed_id', $user->id)
                 ->where('viewed_as', \App\Models\ProfileView::AS_WORKER)
                 ->whereIn('viewer_id', $applications->pluck('job.employer_id')->filter()->unique())
@@ -556,8 +556,8 @@ class ApplicationController extends Controller
             the compact card - in the same place, in the same order, one tap
             from the same profile. This flag never touches the sort.
         */
-        $premium = CreditTransaction::toppedUpAmong($applications->pluck('worker_id'))
-            ->flip();
+        $premium = collect(\App\Models\TopUpPass::levelsAmong($applications->pluck('worker_id')))
+            ->filter(fn (int $level) => $level >= (int) config('kaya.passes.features.resume'));
 
         // Jobs done, success rate and reviews for the whole list at once.
         $records = app(\App\Services\WorkRecord::class)->forWorkers($applications->pluck('worker_id')->unique()->values()->all());

@@ -102,6 +102,38 @@ return [
         their money. The post ends on the day the employer picked; if they
         want longer they move the end date and pay the difference, on a tap.
     */
+    /*
+        Evidence with a report. The panel: video evidence "with a file size
+        limit to ensure efficient storage and system performance". One video,
+        this many megabytes; the server's own upload limit has to allow it.
+    */
+    /*
+        What each package level opens, and the words for it in the app.
+
+        A feature opens at its level and every level above. A package's level
+        and its pass days are set on the admin Packages page.
+    */
+    'passes' => [
+        'features' => [
+            'boost' => 1,       // boosting a job post or a profile
+            'post_days' => 1,   // a job post past its free days
+            'matches' => 1,     // suggested workers for a job
+            'resume' => 2,      // the full profile shown when applying
+            'board_posts' => 2, // more than one community board post at once
+            'views' => 3,       // who viewed the profile, and when
+        ],
+        'perks' => [
+            1 => ['Boost your job posts and your profile', 'Keep a job post up longer', 'See suggested workers for your jobs'],
+            2 => ['Your full profile shown to employers when you apply', 'More community board posts at once'],
+            3 => ['See who viewed your profile and how your weeks went', 'Know when an employer viewed your profile after you applied'],
+            4 => [],
+        ],
+    ],
+
+    'reports' => [
+        'video_max_mb' => (int) env('REPORT_VIDEO_MAX_MB', 25),
+    ],
+
     'jobs' => [
         'free_days' => (int) env('JOB_FREE_DAYS', 7),
 

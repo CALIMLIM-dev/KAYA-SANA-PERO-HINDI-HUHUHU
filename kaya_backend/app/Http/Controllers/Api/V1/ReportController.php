@@ -43,7 +43,7 @@ class ReportController extends Controller
             ])
             ->values();
 
-        return $this->ok(['reasons' => $reasons]);
+        return $this->ok(['reasons' => $reasons, 'video_max_mb' => (int) config('kaya.reports.video_max_mb')]);
     }
 
     public function store(Request $request)
@@ -63,9 +63,15 @@ class ReportController extends Controller
             // Screenshots or photos, kept on the private disk.
             'photos'      => ['nullable', 'array', 'max:3'],
             'photos.*'    => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            // And one video, as the panel asked, within the size limit.
+            'video'       => ['nullable', 'file', 'mimetypes:video/mp4,video/quicktime,video/3gpp,video/webm,video/x-matroska',
+                'max:' . ((int) config('kaya.reports.video_max_mb') * 1024)],
             'subject_id'  => ['nullable', 'integer'],
             // 'application': "it didn't happen" - a hire the other side marked done.
             'subject_type' => ['nullable', Rule::in(array_keys(ModerationReasons::REPORT_TYPES))],
+        ], [
+            'video.max' => 'The video is over ' . config('kaya.reports.video_max_mb') . ' MB. Choose a shorter one.',
+            'video.mimetypes' => 'That file is not a video KAYA can play. Choose an MP4.',
         ]);
 
         $reporter = $request->user();
@@ -123,11 +129,15 @@ class ReportController extends Controller
             ),
         ]);
 
-        if ($request->hasFile('photos')) {
+        if ($request->hasFile('photos') || $request->hasFile('video')) {
             $disk = config('filesystems.documents');
+            // One list, photos then the video; the admin page tells them
+            // apart by type.
             $report->update([
-                'evidence' => collect($request->file('photos'))
-                    ->map(fn ($photo) => $photo->store("report_evidence/{$report->id}", $disk))
+                'evidence' => collect($request->file('photos') ?? [])
+                    ->push($request->file('video'))
+                    ->filter()
+                    ->map(fn ($file) => $file->store("report_evidence/{$report->id}", $disk))
                     ->values()
                     ->all(),
             ]);

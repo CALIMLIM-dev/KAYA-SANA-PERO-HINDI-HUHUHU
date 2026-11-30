@@ -38,7 +38,7 @@ class CreditCheckoutController extends Controller
             return $this->fail('Top-ups go through Google Play. Update KAYA from the Play Store.', 422);
         }
         if (\App\Services\GcashTopUp::enabled()) {
-            return $this->fail('Top-ups are paid with GCash. Update KAYA to top up.', 422);
+            return $this->fail('Top-ups are paid by QR. Update KAYA to top up.', 422);
         }
 
         $data = $request->validate([
@@ -130,21 +130,22 @@ class CreditCheckoutController extends Controller
     public function gcash(Request $request, \App\Services\GcashTopUp $gcash)
     {
         if (! \App\Services\GcashTopUp::open()) {
-            return $this->fail('GCash top-ups are not open right now.', 422);
+            return $this->fail('QR top-ups are not open right now.', 422);
         }
 
         $request->merge(['gcash_ref' => \App\Services\GcashTopUp::normaliseRef((string) $request->input('gcash_ref'))]);
         $data = $request->validate([
             'package_id' => ['required', 'integer', 'exists:credit_packages,id'],
-            // Digits only. Not pinned to 13: GCash has used other lengths, and
-            // turning away a real receipt is worse than a long number.
-            'gcash_ref'  => ['required', 'digits_between:10,20', 'unique:credit_payments,gcash_ref'],
+            // Letters and digits: GCash, Maya and bank apps all pay the QR,
+            // and their reference numbers differ in length and form.
+            'gcash_ref'  => ['required', 'alpha_num', 'between:6,30', 'unique:credit_payments,gcash_ref'],
             'proof'      => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ], [
-            'gcash_ref.required' => 'Enter the reference number from your GCash receipt.',
-            'gcash_ref.digits_between' => 'The reference number is the long number on your GCash receipt.',
+            'gcash_ref.required' => 'Enter the reference number from your receipt.',
+            'gcash_ref.alpha_num' => 'Enter the reference number as it is on your receipt.',
+            'gcash_ref.between' => 'Enter the reference number as it is on your receipt.',
             'gcash_ref.unique' => 'This reference number has already been used.',
-            'proof.required' => 'Add a screenshot of your GCash receipt.',
+            'proof.required' => 'Add a screenshot of your receipt.',
         ]);
 
         $package = CreditPackage::where('id', $data['package_id'])->where('is_active', true)->first();

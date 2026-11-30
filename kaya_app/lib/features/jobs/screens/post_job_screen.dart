@@ -195,7 +195,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
       }
       _salaryType = _periodValues.entries
           .firstWhere((e) => e.value == job['budget_period'],
-              orElse: () => const MapEntry('Daily', 'daily'))
+              orElse: () => const MapEntry('Daily-Based', 'daily'))
           .key;
       _workersNeeded = asIntOrNull(job['workers_needed']) ?? 1;
       if (_isEditing) {
@@ -403,7 +403,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
   /// of the barangay.
   double? _pinnedLat;
   double? _pinnedLng;
-  String _salaryType = 'Daily';
+  String _salaryType = 'Daily-Based';
 
   /*
       What the picker shows, against what the server stores.
@@ -415,9 +415,9 @@ class _PostJobScreenState extends State<PostJobScreen> {
       one-off trade job actually is.
   */
   static const Map<String, String> _periodValues = {
-    'Daily': 'daily',
-    'Hourly': 'hourly',
-    'Contract': 'project',
+    'Daily-Based': 'daily',
+    'Hourly-Based': 'hourly',
+    'Contract-Based': 'project',
   };
 
   /// The stored value for whatever the picker is showing.

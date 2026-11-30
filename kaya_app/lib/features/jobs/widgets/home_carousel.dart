@@ -13,6 +13,7 @@ import '../../../core/widgets/profile_avatar.dart';
 import '../../../data/services/api_client.dart';
 import '../../../providers/app_mode_provider.dart';
 import '../../../core/utils/json_parse.dart';
+import '../../../data/models/job_model.dart';
 
 /*
     The photo carousel under Active on home.
@@ -572,7 +573,8 @@ class _SlideView extends StatelessWidget {
   Widget _jobAd(Map<String, dynamic> d) {
     final min = asDoubleOrNull(d['budget_min']);
     final max = asDoubleOrNull(d['budget_max']);
-    final unit = {'daily': '/day', 'hourly': '/hr', 'project': '/contract'}[d['budget_period']] ?? '';
+    final basis = Job.payBasis(d['budget_period'] as String?);
+    final unit = basis == null ? '' : ' · $basis';
     final pay = min == null && max == null
         ? null
         : '${_peso(min ?? max!)}${max != null && min != null && max != min ? ' - ${_peso(max)}' : ''}$unit';

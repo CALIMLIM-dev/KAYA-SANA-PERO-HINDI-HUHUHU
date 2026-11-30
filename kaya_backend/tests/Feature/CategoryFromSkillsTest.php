@@ -92,6 +92,7 @@ class CategoryFromSkillsTest extends TestCase
         $this->removeCategory($this->repair);
         // Boosting is for accounts that have topped up.
         app(CreditLedger::class)->credit($this->worker, 50, CreditTransaction::REASON_TOPUP);
+        $this->topUp($this->worker);
 
         $this->actingAs($this->worker, 'sanctum')->postJson('/api/v1/worker-profile/boost')->assertOk();
         $job = $this->carpentryJob();

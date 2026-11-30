@@ -62,7 +62,7 @@ class CreditPurchase
             'reference' => $orderId ?: (string) Str::ulid(),
             'credit_package_id' => $package->id,
             'credits' => $package->credits,
-            'amount_centavos' => $package->amount_centavos,
+            'amount_centavos' => $package->priceCentavos(),
             'status' => CreditPayment::STATUS_PENDING,
             'provider_session_id' => $key,
         ]);
@@ -105,6 +105,11 @@ class CreditPurchase
             );
 
             $payment->update(['credit_transaction_id' => $transaction->id]);
+
+            // And the Top-up features the package opens, for its days.
+            if ($package = $payment->package) {
+                \App\Models\TopUpPass::grant($payment->user, $package->level, $package->pass_days, $payment->id);
+            }
         });
 
         return true;

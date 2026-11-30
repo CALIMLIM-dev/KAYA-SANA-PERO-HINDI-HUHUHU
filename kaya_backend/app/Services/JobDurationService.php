@@ -79,9 +79,9 @@ class JobDurationService
             end date later - already turn this family of exception into a
             422 with its message.
         */
-        if (! $employer->hasToppedUp()) {
+        if (! $employer->canUse('post_days')) {
             throw new \App\Exceptions\TopUpRequiredException(sprintf(
-                'A post stays up %d days free. Top up any amount to keep posts up longer.',
+                'A post stays up %d days free. Top up to keep posts up longer.',
                 (int) config('kaya.jobs.free_days'),
             ));
         }

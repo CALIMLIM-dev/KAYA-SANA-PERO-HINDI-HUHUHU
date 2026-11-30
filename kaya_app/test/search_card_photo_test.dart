@@ -60,9 +60,9 @@ void main() {
     expect(image.imageUrl, 'https://example.test/a.jpg');
     // Decoded at the card's size, not the upload's.
     expect(image.memCacheWidth, isNotNull);
-    expect(find.text('₱4,000/contract'), findsOneWidget);
+    expect(find.text('₱4,000 · Contract-Based'), findsOneWidget);
     expect(find.text('2'), findsOneWidget, reason: 'how many photos the job has');
-    expect(tester.getTopLeft(find.text('₱4,000/contract')).dy,
+    expect(tester.getTopLeft(find.text('₱4,000 · Contract-Based')).dy,
         lessThan(tester.getTopLeft(find.text('Ayos ng gripo sa kusina')).dy));
   });
 

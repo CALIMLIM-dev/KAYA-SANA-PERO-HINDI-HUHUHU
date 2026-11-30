@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class CreditPackage extends Model
 {
-    protected $fillable = ['name', 'play_product_id', 'credits', 'amount_centavos', 'audience', 'is_active', 'sort_order'];
+    protected $fillable = ['name', 'play_product_id', 'credits', 'level', 'pass_days', 'amount_centavos', 'discount_percent', 'badge', 'audience', 'is_active', 'sort_order'];
 
     public const AUDIENCE_ALL = 'all';
     public const AUDIENCE_INDIVIDUAL = 'individual';
@@ -40,13 +40,37 @@ class CreditPackage extends Model
         'credits' => 'integer',
         // Centavos, so no rounding error can creep in.
         'amount_centavos' => 'integer',
+        'discount_percent' => 'integer',
+        'level' => 'integer',
+        'pass_days' => 'integer',
         'is_active' => 'boolean',
     ];
 
-    /** Pesos, for display only — never for arithmetic. */
+    /** What is charged: the price less any discount, in whole pesos. */
+    public function priceCentavos(): int
+    {
+        return (int) (round($this->amount_centavos * (100 - min(90, $this->discount_percent)) / 100 / 100) * 100);
+    }
+
+    /**
+     * The features this package opens: its level's and every level below.
+     *
+     * @return list<string>
+     */
+    public function perks(): array
+    {
+        $perks = [];
+        for ($l = 1; $l <= $this->level; $l++) {
+            $perks = [...$perks, ...(array) config("kaya.passes.perks.{$l}", [])];
+        }
+
+        return $perks;
+    }
+
+    /** Pesos charged, for display only — never for arithmetic. */
     public function amountPhp(): float
     {
-        return $this->amount_centavos / 100;
+        return $this->priceCentavos() / 100;
     }
 
     public function scopeActive($query)

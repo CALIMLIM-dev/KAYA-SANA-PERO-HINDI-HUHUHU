@@ -67,6 +67,7 @@
                         ['route' => 'admin.credits.index',       'label' => 'Barya',               'icon' => 'coins',    'can' => 'finance'],
                         ['route' => 'admin.payments.index',      'label' => 'Payments',            'icon' => 'receipt',  'can' => 'finance', 'queue' => 'payments'],
                         ['route' => 'admin.settings.index',      'label' => 'Pricing',             'icon' => 'tag',      'can' => 'platform'],
+                        ['route' => 'admin.packages.index',      'label' => 'Packages',            'icon' => 'tag',      'can' => 'platform'],
                     ],
                     'Communication' => [
                         ['route' => 'admin.support.index',       'label' => 'Support',             'icon' => 'life-buoy', 'can' => 'support', 'queue' => 'support'],

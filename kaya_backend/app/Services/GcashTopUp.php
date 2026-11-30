@@ -72,12 +72,12 @@ class GcashTopUp
         if ($qr) {
             $old = SystemSetting::get(self::QR_SETTING);
             $path = $qr->store('payments', config('filesystems.media'));
-            SystemSetting::updateOrCreate(['key' => self::QR_SETTING], ['value' => $path, 'label' => 'GCash QR', 'group' => 'payments']);
+            SystemSetting::updateOrCreate(['key' => self::QR_SETTING], ['value' => $path, 'label' => 'Payment QR', 'group' => 'payments']);
             if ($old && $old !== $path) {
                 Storage::disk(config('filesystems.media'))->delete($old);
             }
         }
-        SystemSetting::updateOrCreate(['key' => self::NAME_SETTING], ['value' => trim($name), 'label' => 'GCash account name', 'group' => 'payments']);
+        SystemSetting::updateOrCreate(['key' => self::NAME_SETTING], ['value' => trim($name), 'label' => 'Name on the QR', 'group' => 'payments']);
     }
 
     public static function waiting(User $user): ?CreditPayment
@@ -88,10 +88,10 @@ class GcashTopUp
             ->first();
     }
 
-    /** Digits only: people type the number with the spaces GCash shows. */
+    /** Letters and digits only, in capitals: receipts show it with spaces and dashes. */
     public static function normaliseRef(string $ref): string
     {
-        return preg_replace('/\D/', '', $ref) ?? '';
+        return strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $ref) ?? '');
     }
 
     /**
@@ -113,7 +113,7 @@ class GcashTopUp
                 'reference' => (string) Str::ulid(),
                 'credit_package_id' => $package->id,
                 'credits' => $package->credits,
-                'amount_centavos' => $package->amount_centavos,
+                'amount_centavos' => $package->priceCentavos(),
                 'status' => CreditPayment::STATUS_PENDING,
                 'method' => CreditPayment::METHOD_GCASH,
                 'gcash_ref' => $ref,
@@ -147,18 +147,20 @@ class GcashTopUp
 
         if ($received) {
             AdminAction::record('payment.received', 'credit_payment', $payment->id,
-                "GCash top-up {$payment->receiptNo()} received (Ref No. {$payment->gcash_ref})");
+                "QR top-up {$payment->receiptNo()} received (Ref No. {$payment->gcash_ref})");
 
             return;
         }
 
         $user = $payment->user;
+        // The features it opened go with it.
+        \App\Models\TopUpPass::where('credit_payment_id', $payment->id)->delete();
         if ($payment->transaction) {
-            $this->ledger->reverseTopup($payment->transaction, "GCash Ref No. {$payment->gcash_ref} not received", $admin->id);
+            $this->ledger->reverseTopup($payment->transaction, "Ref No. {$payment->gcash_ref} not received", $admin->id);
         }
 
         AdminAction::record('payment.not_received', 'credit_payment', $payment->id,
-            "GCash top-up {$payment->receiptNo()} not received (Ref No. {$payment->gcash_ref}); Barya taken back",
+            "QR top-up {$payment->receiptNo()} not received (Ref No. {$payment->gcash_ref}); Barya taken back",
             ['violation' => $violation, 'note' => $note]);
 
         $this->notify->topUpNotReceived($user, $payment, $this->ledger->balance($user));

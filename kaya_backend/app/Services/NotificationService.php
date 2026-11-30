@@ -885,8 +885,8 @@ class NotificationService
             audience: UserNotification::AUDIENCE_BOTH,
             type: 'account.changed',
             title: 'Your top-up was not received',
-            body: 'We could not find GCash Ref No. ' . $payment->gcash_ref . ' in our GCash, so the '
-                . $payment->credits . ' Barya were taken back. Your balance is now ' . $balance . ' Barya.',
+            body: 'We could not find the payment with reference number ' . $payment->gcash_ref . ', so the '
+                . $payment->credits . ' Barya and the Top-up features were taken back. Your balance is now ' . $balance . ' Barya.',
         );
     }
 

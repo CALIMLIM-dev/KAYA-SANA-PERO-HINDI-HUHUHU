@@ -19,7 +19,7 @@ void main() {
   testWidgets('the pay pop-up shows the price and holds the button until the receipt is in', (tester) async {
     await tester.pumpWidget(app(const GcashPayForm(package: package)));
 
-    expect(find.text('Pay with GCash'), findsOneWidget);
+    expect(find.text('Pay by QR'), findsOneWidget);
     expect(find.text('Pay exactly ₱50.00'), findsOneWidget);
     expect(find.text('KAYA Payments'), findsOneWidget);
     ElevatedButton button() => tester.widget<ElevatedButton>(find.widgetWithText(ElevatedButton, 'Get My Barya'));
@@ -47,6 +47,6 @@ void main() {
     expect(find.text('KAYA-000012'), findsOneWidget);
     expect(find.text('1234567890123'), findsOneWidget);
     expect(find.text('Being Checked'), findsOneWidget);
-    expect(find.text('GCash'), findsOneWidget);
+    expect(find.text('QR Payment'), findsOneWidget);
   });
 }

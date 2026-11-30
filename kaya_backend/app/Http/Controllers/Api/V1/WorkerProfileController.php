@@ -242,7 +242,7 @@ class WorkerProfileController extends Controller
             'success' => true,
             'data'    => [
                 ...\App\Support\ResumeBlock::fields($user, $profile, app(\App\Services\ExperienceTotal::class)),
-                'is_premium' => $user->hasToppedUp(),
+                'is_premium' => $user->canUse('resume'),
             ],
             'message' => 'Success',
         ]);

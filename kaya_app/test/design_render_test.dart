@@ -184,7 +184,7 @@ void main() {
 
     expect(find.text('Boosted'), findsOneWidget);
     expect(find.text('Hiring'), findsOneWidget);
-    expect(find.textContaining('₱800 - ₱1,200/day'), findsOneWidget);
+    expect(find.textContaining('₱800 - ₱1,200 · Daily-Based'), findsOneWidget);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/home_carousel_ads.png'));
   });
 

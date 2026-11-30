@@ -837,7 +837,7 @@ class JobController extends Controller
             how many match, so nobody tops up blind; only a hirer who has
             topped up is told who.
         */
-        $unlocked = $user->hasToppedUp();
+        $unlocked = $user->canUse('matches');
 
         return response()->json([
             'success'     => true,

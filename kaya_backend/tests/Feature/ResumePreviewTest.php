@@ -34,7 +34,7 @@ class ResumePreviewTest extends TestCase
             ->assertJsonPath('data.is_premium', false);
 
         app(CreditLedger::class)->walletFor($worker);
-        $package = CreditPackage::create(['name' => 'Load', 'credits' => 25, 'amount_centavos' => 5000, 'is_active' => true, 'sort_order' => 1]);
+        $package = CreditPackage::create(['name' => 'Regular', 'credits' => 60, 'level' => 2, 'amount_centavos' => 10000, 'is_active' => true, 'sort_order' => 1]);
         $this->actingAs($worker, 'sanctum')
             ->postJson('/api/v1/credits/checkout', ['package_id' => $package->id])
             ->assertSuccessful();

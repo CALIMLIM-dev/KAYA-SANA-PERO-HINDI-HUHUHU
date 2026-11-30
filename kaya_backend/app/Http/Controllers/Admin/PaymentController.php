@@ -33,7 +33,7 @@ class PaymentController extends Controller
             ->where('status', CreditPayment::STATUS_PAID)
             ->when($show !== 'all', fn ($q) => $q->where('check_status', $show))
             ->when($search !== '', fn ($q) => $q->where(fn ($q) => $q
-                ->where('gcash_ref', 'like', '%' . preg_replace('/\D/', '', $search) . '%')
+                ->where('gcash_ref', 'like', '%' . \App\Services\GcashTopUp::normaliseRef($search) . '%')
                 ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"))))
             ->orderByDesc('id')
             ->paginate(25)
@@ -68,7 +68,7 @@ class PaymentController extends Controller
 
         $timeline = array_values(array_filter([
             ['at' => $payment->created_at, 'what' => $payment->method === CreditPayment::METHOD_GCASH
-                ? "Paid by GCash and claimed with Ref No. {$payment->gcash_ref}"
+                ? "Paid by QR and claimed with Ref No. {$payment->gcash_ref}"
                 : 'Free top-up (testing)'],
             $payment->transaction ? ['at' => $payment->transaction->created_at,
                 'what' => "{$payment->transaction->delta} Barya added · balance {$payment->transaction->balance_after}"] : null,
@@ -130,9 +130,9 @@ class PaymentController extends Controller
         ]);
 
         GcashTopUp::saveSettings($request->file('qr'), $data['name']);
-        \App\Models\AdminAction::record('payment.settings', 'setting', null, 'Updated the GCash QR for top-ups');
+        \App\Models\AdminAction::record('payment.settings', 'setting', null, 'Updated the payment QR for top-ups');
 
-        return back()->with('success', 'GCash QR saved.');
+        return back()->with('success', 'Payment QR saved.');
     }
 
     /** Every paid top-up as a spreadsheet. */
@@ -143,7 +143,7 @@ class PaymentController extends Controller
 
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Receipt', 'Date', 'Name', 'Email', 'Package', 'Barya', 'Amount (PHP)', 'Method', 'GCash Ref No.', 'Check', 'Checked By', 'Checked At', 'Note']);
+            fputcsv($out, ['Receipt', 'Date', 'Name', 'Email', 'Package', 'Barya', 'Amount (PHP)', 'Method', 'Ref No.', 'Check', 'Checked By', 'Checked At', 'Note']);
             foreach ($rows as $p) {
                 fputcsv($out, [
                     $p->receiptNo(), $p->paid_at?->timezone('Asia/Manila')->format('Y-m-d H:i'), $p->user?->name, $p->user?->email,

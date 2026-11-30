@@ -21,9 +21,9 @@
                 <dt class="text-slate-500">Package</dt><dd class="text-slate-800">{{ $payment->package?->name ?? '-' }}</dd>
                 <dt class="text-slate-500">Barya</dt><dd class="text-slate-800">{{ $payment->credits }}</dd>
                 <dt class="text-slate-500">Amount</dt><dd class="text-slate-800 font-semibold">P{{ number_format($payment->amountPhp(), 2) }}</dd>
-                <dt class="text-slate-500">Paid with</dt><dd class="text-slate-800">{{ $payment->method === 'gcash' ? 'GCash' : 'Free top-up (testing)' }}</dd>
+                <dt class="text-slate-500">Paid with</dt><dd class="text-slate-800">{{ $payment->method === 'gcash' ? 'QR payment' : 'Free top-up (testing)' }}</dd>
                 @if ($payment->gcash_ref)
-                    <dt class="text-slate-500">GCash Ref No.</dt><dd class="text-slate-800 font-mono">{{ $payment->gcash_ref }}</dd>
+                    <dt class="text-slate-500">Ref No.</dt><dd class="text-slate-800 font-mono">{{ $payment->gcash_ref }}</dd>
                 @endif
                 <dt class="text-slate-500">Status</dt>
                 <dd class="text-slate-800">{{ ['unchecked' => 'Unchecked', 'received' => 'Received', 'not_received' => 'Not Received'][$payment->check_status] ?? 'Paid' }}</dd>
@@ -54,7 +54,7 @@
             <div class="bg-white rounded-xl border border-slate-200 p-5">
                 <h3 class="text-sm font-semibold text-slate-700 mb-3">Receipt Screenshot</h3>
                 <a href="{{ route('admin.payments.proof', $payment) }}" target="_blank" rel="noopener">
-                    <img src="{{ route('admin.payments.proof', $payment) }}" alt="GCash receipt" class="w-full rounded-lg border border-slate-200">
+                    <img src="{{ route('admin.payments.proof', $payment) }}" alt="Payment receipt" class="w-full rounded-lg border border-slate-200">
                 </a>
             </div>
         @endif

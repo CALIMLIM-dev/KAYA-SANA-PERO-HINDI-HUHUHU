@@ -47,7 +47,7 @@ class ReceiptView extends StatelessWidget {
 
     return PopupForm(
       title: justPaid ? '${r['credits']} Barya Added' : 'Receipt',
-      subtitle: justPaid ? 'We will check your payment against our GCash history.' : null,
+      subtitle: justPaid ? 'We will check that your payment arrived.' : null,
       actionLabel: 'Done',
       showCancel: false,
       onAction: () => Navigator.pop(context),
@@ -57,8 +57,8 @@ class ReceiptView extends StatelessWidget {
         _row('Package', '${r['package'] ?? ''}'),
         _row('Barya', '${r['credits'] ?? ''}'),
         _row('Amount', '₱${amount.toStringAsFixed(2)}'),
-        _row('Paid With', r['method'] == 'gcash' ? 'GCash' : 'Free Top-up'),
-        if (r['gcash_ref'] != null) _row('GCash Ref No.', '${r['gcash_ref']}'),
+        _row('Paid With', r['method'] == 'gcash' ? 'QR Payment' : 'Free Top-up'),
+        if (r['gcash_ref'] != null) _row('Ref No.', '${r['gcash_ref']}'),
         _row('Status', _status(status), color: _statusColor(status)),
       ],
     );

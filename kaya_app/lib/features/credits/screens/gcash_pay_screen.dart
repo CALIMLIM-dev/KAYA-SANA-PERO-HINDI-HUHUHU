@@ -69,7 +69,7 @@ class _GcashPayFormState extends State<GcashPayForm> {
     final amount = widget.package.amountPhp.toStringAsFixed(2);
 
     return PopupForm(
-      title: 'Pay with GCash',
+      title: 'Pay by QR',
       subtitle: '${widget.package.credits} Barya for ₱$amount',
       actionLabel: 'Get My Barya',
       busy: _sending,
@@ -106,16 +106,17 @@ class _GcashPayFormState extends State<GcashPayForm> {
         ),
         const SizedBox(height: 12),
         const Text(
-          'Paying on this phone? Take a screenshot of the QR and upload it in GCash Scan QR.',
+          'Scan with GCash, Maya, your bank app, or any app that pays QR Ph. Paying on this phone? Save a screenshot of the QR and upload it in your app\'s Scan QR.',
           style: TextStyle(fontSize: 13, color: AppColors.neutral600, height: 1.4),
         ),
-        const FieldLabel('GCash Reference Number', top: 16),
+        const FieldLabel('Reference Number', top: 16),
         TextField(
           controller: _ref,
           enabled: !_sending,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9 ]')), LengthLimitingTextInputFormatter(24)],
-          decoration: fieldDecoration(hint: 'From your GCash receipt', icon: Icons.tag),
+          keyboardType: TextInputType.visiblePassword,
+          textCapitalization: TextCapitalization.characters,
+          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9 -]')), LengthLimitingTextInputFormatter(40)],
+          decoration: fieldDecoration(hint: 'From your payment receipt', icon: Icons.tag),
         ),
         const FieldLabel('Receipt Screenshot', top: 16),
         Material(

@@ -250,11 +250,12 @@ class _WalletScreenState extends State<WalletScreen> with WidgetsBindingObserver
                   packages: credits.packages,
                   rows: credits.comparison,
                   hasToppedUp: credits.hasToppedUp,
+                  passUntil: credits.passUntil,
                   buying: _buying,
                   onBuy: _buy,
                   priceFor: credits.playPrice,
                   note: credits.usesGcash
-                      ? 'Paid with GCash. Send your receipt and the Barya is added at once.'
+                      ? 'Paid by QR with GCash, Maya or your bank app. Send your receipt and the Barya is added at once.'
                       : 'Top-ups are free while KAYA is in testing. No payment is taken.',
                 ),
                 const SizedBox(height: 26),

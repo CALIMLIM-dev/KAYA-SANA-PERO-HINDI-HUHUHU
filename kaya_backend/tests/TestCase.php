@@ -87,6 +87,8 @@ abstract class TestCase extends BaseTestCase
             'balance_after' => 0,
             'reason'        => \App\Models\CreditTransaction::REASON_TOPUP,
         ]);
+        // Every Top-up feature, for longer than any test runs.
+        \App\Models\TopUpPass::create(['user_id' => $user->id, 'level' => 4, 'starts_at' => now()->subDay(), 'ends_at' => now()->addYear()]);
 
         return $user;
     }

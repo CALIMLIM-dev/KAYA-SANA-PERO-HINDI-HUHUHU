@@ -13,7 +13,7 @@
 
 @if ($mode !== 'gcash')
     <div class="mb-6 rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
-        Top-ups are in <span class="font-medium">{{ $mode }}</span> mode. Set <span class="font-mono">BILLING_MODE=gcash</span> on the server to take GCash payments.
+        Top-ups are in <span class="font-medium">{{ $mode }}</span> mode. Set <span class="font-mono">BILLING_MODE=gcash</span> on the server to take QR payments.
     </div>
 @endif
 
@@ -37,7 +37,7 @@
 
         <table class="w-full text-sm">
             <thead class="text-left text-xs text-slate-400">
-                <tr><th class="py-3 px-5">Receipt</th><th class="px-3">Person</th><th class="px-3">Package</th><th class="px-3">Amount</th><th class="px-3">GCash Ref No.</th><th class="px-3">Status</th><th class="px-5"></th></tr>
+                <tr><th class="py-3 px-5">Receipt</th><th class="px-3">Person</th><th class="px-3">Package</th><th class="px-3">Amount</th><th class="px-3">Ref No.</th><th class="px-3">Status</th><th class="px-5"></th></tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
                 @forelse ($payments as $p)
@@ -66,10 +66,10 @@
     </div>
 
     <div class="bg-white rounded-xl border border-slate-200 p-5 self-start">
-        <h3 class="text-sm font-semibold text-slate-700 mb-1">GCash QR</h3>
-        <p class="text-xs text-slate-500 mb-4">What people scan to top up. Use the QR from GCash's Receive money screen.</p>
+        <h3 class="text-sm font-semibold text-slate-700 mb-1">Payment QR</h3>
+        <p class="text-xs text-slate-500 mb-4">What people scan to top up. GCash, Maya and bank apps that pay QR Ph can all scan it.</p>
         @if ($qrUrl)
-            <img src="{{ $qrUrl }}" alt="GCash QR" class="w-44 h-44 object-contain border border-slate-200 rounded-lg mb-3">
+            <img src="{{ $qrUrl }}" alt="Payment QR" class="w-44 h-44 object-contain border border-slate-200 rounded-lg mb-3">
         @else
             <p class="text-sm text-slate-400 mb-3">No QR yet. Top-ups stay closed until one is added.</p>
         @endif
@@ -77,7 +77,7 @@
             <form method="POST" action="{{ route('admin.payments.settings') }}" enctype="multipart/form-data" class="space-y-3">
                 @csrf
                 <div>
-                    <label class="text-xs text-slate-500">Name on the GCash account</label>
+                    <label class="text-xs text-slate-500">Name on the QR</label>
                     <input name="name" value="{{ old('name', $qrName) }}" required maxlength="80" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
                 </div>
                 <div>

@@ -12,13 +12,20 @@ class Job {
   final double? salaryMax;
   final String salaryPeriod; // 'daily', 'hourly' or 'project' (shown as Contract)
 
-  /// The word after the pay: "₱800/day", "₱120/hr", "₱800/contract".
-  /// The stored value is never shown; "/project" and "/daily" were.
-  String get payUnit => switch (salaryPeriod) {
-        'daily' || 'day' => '/day',
-        'hourly' || 'hour' => '/hr',
-        'project' || 'contract' => '/contract',
-        _ => '',
+  /// After the pay: "₱800 · Daily-Based". The panel asked for posts to be
+  /// categorised as Daily-Based, Hourly-Based and Contract-Based.
+  String get payUnit {
+    final basis = payBasis(salaryPeriod);
+    return basis == null ? '' : ' · $basis';
+  }
+
+  /// "Daily-Based", "Hourly-Based" or "Contract-Based" for a stored period.
+  /// The stored value is never shown; 'project' is Contract.
+  static String? payBasis(String? period) => switch (period) {
+        'daily' || 'day' => 'Daily-Based',
+        'hourly' || 'hour' => 'Hourly-Based',
+        'project' || 'contract' => 'Contract-Based',
+        _ => null,
       };
   final bool isUrgent;
   /// Whether the hirer is verified. Misnamed long ago; it says nothing about

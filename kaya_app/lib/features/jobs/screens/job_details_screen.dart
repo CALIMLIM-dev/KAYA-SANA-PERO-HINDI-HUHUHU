@@ -981,11 +981,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen>
   }
 
   /// 'project' is still the stored value; Contract is the word for it.
-  String _periodLabel(String period) => switch (period) {
-        'daily' => '/ day',
-        'hourly' => '/ hour',
-        _ => '/ contract',
-      };
+  String _periodLabel(String period) => Job.payBasis(period) ?? 'Contract-Based';
 
   String _formatSalary(double? min, double? max) {
     String fmt(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(2);

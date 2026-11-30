@@ -8,6 +8,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../data/services/api_client.dart';
 import 'evidence_photos.dart';
+import 'evidence_video.dart';
 
 /// Reports another user.
 ///
@@ -71,6 +72,10 @@ class _ReportSheetState extends State<ReportSheet> {
   /// Screenshots or photos, up to three. The panel asked for substantial
   /// supporting evidence; a picture of what happened is the most of it.
   final List<XFile> _photos = [];
+
+  /// One video, up to the server's limit (sent with the reasons).
+  XFile? _video;
+  int _videoMaxMb = 25;
   static const _minDetails = 20;
   String? _selected;
   bool _loading = true;
@@ -102,6 +107,7 @@ class _ReportSheetState extends State<ReportSheet> {
       if (!mounted) return;
       setState(() {
         _reasons = list;
+        _videoMaxMb = (response.data['data']['video_max_mb'] as num?)?.toInt() ?? _videoMaxMb;
         _loading = false;
       });
     } catch (e) {
@@ -141,11 +147,12 @@ class _ReportSheetState extends State<ReportSheet> {
 
       await _api.post(
         '/reports',
-        data: _photos.isEmpty
+        data: _photos.isEmpty && _video == null
             ? fields
             : FormData.fromMap({
                 ...fields,
-                'photos': await EvidencePhotos.files(_photos),
+                if (_photos.isNotEmpty) 'photos': await EvidencePhotos.files(_photos),
+                if (_video != null) 'video': await MultipartFile.fromFile(_video!.path, filename: _video!.name),
               }, ListFormat.multiCompatible),
       );
 
@@ -290,6 +297,12 @@ class _ReportSheetState extends State<ReportSheet> {
           ),
           const SizedBox(height: 4),
           _buildPhotos(),
+          const SizedBox(height: 14),
+          EvidenceVideo(
+            video: _video,
+            maxMb: _videoMaxMb,
+            onChanged: (video) => setState(() => _video = video),
+          ),
         ],
         if (_error != null && _reasons.isNotEmpty)
           Padding(

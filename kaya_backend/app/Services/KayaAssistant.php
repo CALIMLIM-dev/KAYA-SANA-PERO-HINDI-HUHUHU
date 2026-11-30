@@ -515,7 +515,8 @@ TXT;
         } catch (\Throwable) {
             // A wallet that cannot be read is left out, not guessed.
         }
-        $facts[] = '- Has topped up: ' . ($user->hasToppedUp() ? 'yes' : 'no');
+        $until = \App\Models\TopUpPass::until($user->id);
+        $facts[] = '- Top-up features: ' . ($until ? 'running until ' . $until->timezone('Asia/Manila')->format('M j, Y') : 'none running');
 
         $active = Strike::where('user_id', $user->id)->active()->latest('id')->get();
         $ban = $active->firstWhere('action', 'ban');

@@ -121,18 +121,17 @@ const _groups = <(String, List<_FAQ>)>[
         'Directly. KAYA does not hold or move job payments. Agree the amount and how you will '
             'pay in the chat.'),
     _FAQ('How do I top up?',
-        'Profile, My Wallet, then choose a package. Scan the GCash QR, pay the exact price, then '
-            'send the GCash reference number and a screenshot of the receipt. The Barya is added at '
-            'once. You need a verified account.'),
-    _FAQ('What happens after I send my GCash receipt?',
+        'Profile, My Wallet, then choose a package. Scan the QR with GCash, Maya, your bank app or '
+            'any app that pays QR Ph, pay the exact price, then send the reference number and a '
+            'screenshot of the receipt. The Barya is added at once. You need a verified account.'),
+    _FAQ('What happens after I send my receipt?',
         'Your Barya is added at once and the receipt is in My Wallet, Receipts. The KAYA team then '
             'checks the payment arrived. If it did not, the Barya is taken back and the account gets '
             'a violation, so only send a reference number for a payment you made. One top-up waits '
             'for its check at a time.'),
     _FAQ('What does topping up unlock?',
-        'A top-up of any size unlocks boosting, keeping job posts up past the free week, the '
-            'list of matching workers for your jobs, up to three community posts at a time '
-            'instead of one, and your card on an employer\'s Applicants list opening as a resume.'),
+        'Each package opens Top-up features for a number of days, shown on the package. Bigger '
+            'packages open more of them and for longer. Buying again adds more days.'),
     _FAQ('Do I get Barya back?',
         'In set cases, automatically. The Refund Policy in Settings, Legal lists them, '
             'and it is linked at the bottom of My Wallet.'),

@@ -46,7 +46,7 @@ class ProfileViewController extends Controller
     {
         $user = $request->user();
         $as = $request->query('as') === ProfileView::AS_EMPLOYER ? ProfileView::AS_EMPLOYER : ProfileView::AS_WORKER;
-        $unlocked = $user->hasToppedUp();
+        $unlocked = $user->canUse('views');
 
         $rows = ProfileView::where('viewed_id', $user->id)
             ->where('viewed_as', $as)

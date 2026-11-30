@@ -65,6 +65,31 @@ void main() {
       expect(server.bodies['/reports']?['reason_code'], reason['code']);
     });
   }
+
+  // The panel: video evidence, with a file size limit. The limit is the server's.
+  testWidgets('a report offers one video and says its limit', (tester) async {
+    RenderHarness.stubPlatformChannels(tester);
+    tester.view.physicalSize = const Size(360 * 3, 1600 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => ReportSheet.show(context, reportedId: 9, reportedName: 'Juan'),
+            child: const Text('report'),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('report'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Video (Optional, up to 10 MB)'), findsOneWidget);
+    expect(find.text('Add Video'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 class _FakeServer implements HttpClientAdapter {
@@ -82,7 +107,7 @@ class _FakeServer implements HttpClientAdapter {
     if (options.data is Map) bodies[options.path] = (options.data as Map).cast<String, dynamic>();
 
     final data = options.path == '/report-reasons'
-        ? {'reasons': [for (final r in reasons) {'code': r['code'], 'label': r['label'], 'description': ''}]}
+        ? {'reasons': [for (final r in reasons) {'code': r['code'], 'label': r['label'], 'description': ''}], 'video_max_mb': 10}
         : {'id': 1};
     return ResponseBody.fromString(
       jsonEncode({'success': true, 'data': data, 'message': 'OK'}),

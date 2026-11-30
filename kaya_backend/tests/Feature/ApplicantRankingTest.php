@@ -98,12 +98,7 @@ class ApplicantRankingTest extends TestCase
         }
 
         if ($toppedUp) {
-            CreditTransaction::create([
-                'user_id'       => $user->id,
-                'delta'         => 50,
-                'balance_after' => 50,
-                'reason'        => CreditTransaction::REASON_TOPUP,
-            ]);
+            $this->topUp($user);
         }
 
         Application::create([
@@ -194,7 +189,7 @@ class ApplicantRankingTest extends TestCase
         DB::enableQueryLog();
         $this->applicants($employer, $job);
         $topupQueries = collect(DB::getQueryLog())
-            ->filter(fn ($q) => str_contains($q['query'], 'credit_transactions'))
+            ->filter(fn ($q) => str_contains($q['query'], 'top_up_passes'))
             ->count();
         DB::disableQueryLog();
 
