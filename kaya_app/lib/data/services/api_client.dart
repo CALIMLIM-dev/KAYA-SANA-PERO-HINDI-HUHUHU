@@ -1,4 +1,6 @@
 import 'dart:io' show Platform, SocketException;
+import 'dart:typed_data' show BytesBuilder;
+import 'dart:math' show Random, min;
 import 'package:dio/dio.dart';
 import '../../core/network/connection_status.dart';
 import 'package:flutter/foundation.dart';
@@ -72,6 +74,18 @@ class ApiClient {
   /// Marks a request that brings its own key. See [revoke].
   static const String _ownToken = 'own_token';
 
+  /// Marks a request that goes as it is, never in pieces (a piece itself).
+  static const String _whole = 'send_whole';
+
+  /*
+      The web server in front of KAYA refuses any request over 1 MB. Anything
+      larger goes up in pieces under that, and the request itself carries
+      "chunked:<id>" where the file was; the server puts the file back
+      together before reading it (ChunkedUploads on the server).
+  */
+  static const int _sendWholeUpTo = 900 * 1024;
+  static const int _pieceSize = 700 * 1024;
+
   /*
       One Dio for the whole app, so one pool of connections.
 
@@ -112,6 +126,47 @@ class ApiClient {
 
   ApiClient();
 
+  /// Each file of [form] sent in pieces; the form returned names them instead.
+  static Future<FormData> _inPieces(Dio dio, FormData form) async {
+    final out = FormData()..fields.addAll(form.fields);
+    final random = Random.secure();
+
+    for (final entry in form.files) {
+      final file = entry.value;
+      final bytes = BytesBuilder(copy: false);
+      await for (final chunk in file.finalize()) {
+        bytes.add(chunk);
+      }
+      final all = bytes.takeBytes();
+      final id = List.generate(16, (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
+      final total = all.isEmpty ? 1 : (all.length / _pieceSize).ceil();
+
+      for (var i = 0; i < total; i++) {
+        final part = all.sublist(i * _pieceSize, min(all.length, (i + 1) * _pieceSize));
+        await dio.post(
+          '/uploads/chunk',
+          data: FormData.fromMap({
+            'id': id,
+            'index': i,
+            'total': total,
+            'name': file.filename ?? 'upload',
+            'type': file.contentType?.mimeType ?? '',
+            'chunk': MultipartFile.fromBytes(part, filename: 'part'),
+          }),
+          options: Options(
+            extra: {_whole: true},
+            contentType: 'multipart/form-data',
+            sendTimeout: const Duration(minutes: 3),
+            receiveTimeout: const Duration(minutes: 3),
+          ),
+        );
+      }
+      out.fields.add(MapEntry(entry.key, 'chunked:$id'));
+    }
+
+    return out;
+  }
+
   static Dio _build() {
     final dio = Dio(BaseOptions(
       baseUrl: _baseUrl,
@@ -139,6 +194,17 @@ class ApiClient {
         // This phone, so a ban reaches it too. See DeviceIds on the server.
         final device = await _deviceId();
         if (device != null) options.headers['X-Device-Id'] = device;
+
+        final data = options.data;
+        if (data is FormData && options.extra[_whole] != true && data.length > _sendWholeUpTo) {
+          try {
+            options.data = await _inPieces(dio, data);
+          } on DioException catch (e) {
+            return handler.reject(e);
+          } catch (e) {
+            return handler.reject(DioException(requestOptions: options, error: e));
+          }
+        }
         return handler.next(options);
       },
       /*
@@ -719,4 +785,4 @@ class _CurrentAdapter implements HttpClientAdapter {
 
   @override
   void close({bool force = false}) => _real.close(force: force);
-}
+}

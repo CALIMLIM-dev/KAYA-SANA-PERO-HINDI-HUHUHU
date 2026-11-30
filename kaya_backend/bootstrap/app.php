@@ -103,6 +103,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->api(append: [
             \App\Http\Middleware\TouchLastSeen::class,
         ]);
+
+        // Files the app sent in pieces, put back together before anything
+        // reads the request. See ChunkedUploads.
+        $middleware->api(prepend: [
+            \App\Http\Middleware\AssembleChunkedFiles::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         /*

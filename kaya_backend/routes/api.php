@@ -84,6 +84,8 @@ Route::prefix('v1')->group(function () {
         // The badge list, for the person earning them rather than the
         // person reading their profile.
         Route::get('/me/badges', [AuthController::class, 'badges']);
+        // A piece of a file too large for one request. See ChunkedUploads.
+        Route::post('/uploads/chunk', [\App\Http\Controllers\Api\V1\UploadChunkController::class, 'store']);
         Route::get('/check-status', [AuthController::class, 'checkStatus']);
         Route::patch('/me',    [AuthController::class, 'updateMe']);
 
