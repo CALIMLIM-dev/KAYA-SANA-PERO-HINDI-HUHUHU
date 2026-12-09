@@ -133,6 +133,13 @@ class CreditController extends Controller
             'pass' => ($level = $user->passLevel()) > 0 ? [
                 'level' => $level,
                 'until' => \App\Models\TopUpPass::until($user->id)?->toIso8601String(),
+                // Stretch by stretch: a cheaper package bought during a better
+                // one runs after it, at its own level.
+                'steps' => array_map(fn ($s) => [
+                    'level' => $s['level'],
+                    'until' => $s['until']->toIso8601String(),
+                    'name' => $s['name'],
+                ], \App\Models\TopUpPass::timeline($user->id)),
             ] : null,
             // Paying by GCash QR: the code to scan, whose name is on it, and
             // the top-up still being checked, if any (one at a time).

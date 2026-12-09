@@ -24,6 +24,7 @@ class TopUpSection extends StatelessWidget {
     required this.rows,
     required this.hasToppedUp,
     this.passUntil,
+    this.passSteps = const [],
     required this.buying,
     required this.onBuy,
     this.priceFor,
@@ -39,6 +40,10 @@ class TopUpSection extends StatelessWidget {
 
   /// When the Top-up features running now end.
   final DateTime? passUntil;
+
+  /// Stretch by stretch, so a cheaper package queued after a better one is
+  /// not read as the better one lasting longer.
+  final List<({String name, DateTime until})> passSteps;
   final bool buying;
   final void Function(CreditPackage package) onBuy;
 
@@ -143,9 +148,13 @@ class TopUpSection extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  hasToppedUp && passUntil != null
-                      ? 'Your Top-up features run until ${_date(passUntil!)}.'
-                      : 'Each package opens Top-up features for a number of days.',
+                  !hasToppedUp
+                      ? 'Each package opens Top-up features for a number of days.'
+                      : passSteps.isNotEmpty
+                          ? _steps()
+                          : passUntil != null
+                              ? 'Your Top-up features run until ${_date(passUntil!)}.'
+                              : 'Your Top-up features are on.',
                   style: TextStyle(
                     fontSize: 12.5,
                     color: Colors.white.withValues(alpha: 0.88),
@@ -185,6 +194,17 @@ class TopUpSection extends StatelessWidget {
   static const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   static String _date(DateTime d) => '${_months[d.month - 1]} ${d.day}, ${d.year}';
+
+  /// "Your Negosyo features run until Jan 29, 2027, then your Load features until Feb 5, 2027."
+  String _steps() {
+    final parts = [
+      for (final (i, s) in passSteps.indexed)
+        i == 0
+            ? 'Your ${s.name} features run until ${_date(s.until)}'
+            : 'then your ${s.name} features until ${_date(s.until)}',
+    ];
+    return '${parts.join(', ')}.';
+  }
 
   static String _peso(double v) => '₱${v.toStringAsFixed(0)}';
 

@@ -99,6 +99,33 @@ class PackagePassTest extends TestCase
         $this->assertSame(0, $other->passLevel());
     }
 
+    /*
+        Reported: with Negosyo running, a Load bought after it showed one date,
+        the end of the Load, as if everything ran until then. It waits for
+        Negosyo and runs at its own level, and the wallet says so in two steps.
+    */
+    #[Test]
+    public function a_cheap_package_during_a_better_one_waits_and_the_wallet_says_both_dates(): void
+    {
+        $user = $this->user();
+        $this->buy($user, $this->package('Negosyo', 4, 60, 500));
+        $this->travel(10)->days();
+        $this->buy($user, $this->package('Load', 1, 7, 50));
+
+        $this->assertSame(4, $user->passLevel(), 'still everything Negosyo opens');
+        $steps = $this->actingAs($user, 'sanctum')->getJson('/api/v1/credits/wallet')->assertOk()->json('data.pass.steps');
+        $this->assertSame(['Negosyo', 'Load'], array_column($steps, 'name'));
+        $this->assertSame([4, 1], array_column($steps, 'level'));
+        $this->assertSame(now()->addDays(50)->toDateString(), substr($steps[0]['until'], 0, 10));
+        $this->assertSame(now()->addDays(57)->toDateString(), substr($steps[1]['until'], 0, 10));
+
+        // After Negosyo: Load's level only.
+        $this->travel(51)->days();
+        $this->assertSame(1, $user->passLevel());
+        $this->assertFalse($user->canUse('views'));
+        $this->assertTrue($user->canUse('boost'));
+    }
+
     #[Test]
     public function the_wallet_shows_what_each_package_gives_and_any_sale(): void
     {

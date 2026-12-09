@@ -133,11 +133,17 @@ class CreditsProvider with ChangeNotifier {
   /// When the Top-up features running now end, if any are.
   DateTime? get passUntil => _passUntil;
   DateTime? _passUntil;
+
+  /// What runs from now, stretch by stretch, each with its package and end.
+  List<({String name, DateTime until})> get passSteps => _passSteps;
+  List<({String name, DateTime until})> _passSteps = const [];
   List<ComparisonRow> get comparison => _comparison;
 
   @visibleForTesting
-  void seedComparison(List<ComparisonRow> rows, {bool hasToppedUp = false, DateTime? passUntil}) {
+  void seedComparison(List<ComparisonRow> rows,
+      {bool hasToppedUp = false, DateTime? passUntil, List<({String name, DateTime until})> passSteps = const []}) {
     _passUntil = passUntil;
+    _passSteps = passSteps;
     _comparison = rows;
     _hasToppedUp = hasToppedUp;
     _hasLoadedOnce = true;
@@ -279,6 +285,11 @@ class CreditsProvider with ChangeNotifier {
 
       _hasToppedUp = data['has_topped_up'] == true;
       _passUntil = DateTime.tryParse('${(data['pass'] as Map?)?['until'] ?? ''}')?.toLocal();
+      _passSteps = [
+        for (final s in ((data['pass'] as Map?)?['steps'] as List? ?? const []).whereType<Map>())
+          if (DateTime.tryParse('${s['until']}') case final until?)
+            (name: '${s['name'] ?? 'Top-up'}', until: until.toLocal()),
+      ];
       _comparison = ((data['comparison'] as List?) ?? const [])
           .whereType<Map>()
           .map((r) => ComparisonRow(

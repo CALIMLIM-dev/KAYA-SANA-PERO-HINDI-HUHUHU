@@ -134,6 +134,22 @@ void main() {
     expect(find.text('Your Top-up features run until Dec 30, 2026.'), findsOneWidget);
   });
 
+  // A cheaper package bought during a better one is said as its own stretch.
+  testWidgets('two stretches are said with their own dates', (tester) async {
+    await pump(tester, TopUpSection(
+      packages: packages,
+      rows: rows,
+      hasToppedUp: true,
+      passUntil: DateTime(2027, 2, 5),
+      passSteps: [(name: 'Negosyo', until: DateTime(2027, 1, 29)), (name: 'Load', until: DateTime(2027, 2, 5))],
+      buying: false,
+      onBuy: (_) {},
+    ));
+
+    expect(find.text('Your Negosyo features run until Jan 29, 2027, then your Load features until Feb 5, 2027.'),
+        findsOneWidget);
+  });
+
   testWidgets('a package button buys that package', (tester) async {
     CreditPackage? bought;
     await pump(tester, topUp(onBuy: (p) => bought = p));

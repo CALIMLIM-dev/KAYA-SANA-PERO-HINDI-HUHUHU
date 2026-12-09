@@ -251,6 +251,7 @@ class _WalletScreenState extends State<WalletScreen> with WidgetsBindingObserver
                   rows: credits.comparison,
                   hasToppedUp: credits.hasToppedUp,
                   passUntil: credits.passUntil,
+                  passSteps: credits.passSteps,
                   buying: _buying,
                   onBuy: _buy,
                   priceFor: credits.playPrice,

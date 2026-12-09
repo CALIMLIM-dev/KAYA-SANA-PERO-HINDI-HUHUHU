@@ -38,6 +38,58 @@ class TopUpPass extends Model
         ]);
     }
 
+    public function payment()
+    {
+        return $this->belongsTo(CreditPayment::class, 'credit_payment_id');
+    }
+
+    /**
+     * What runs from now, stretch by stretch: a cheaper package bought during
+     * a better one waits for it, so one end date would say the full features
+     * last longer than they do.
+     *
+     * @return list<array{level: int, until: \Illuminate\Support\Carbon, name: string}>
+     */
+    public static function timeline(int $userId): array
+    {
+        $passes = static::with('payment.package:id,name')->where('user_id', $userId)
+            ->where('ends_at', '>', now())->orderBy('starts_at')->get();
+
+        $steps = [];
+        $t = now();
+        while (count($steps) < 20) {
+            $covering = $passes->filter(fn ($p) => $p->starts_at->lte($t) && $p->ends_at->gt($t));
+            if ($covering->isEmpty()) {
+                break;
+            }
+            $level = (int) $covering->max('level');
+
+            // This level, for as long as passes of it or higher follow on without a gap.
+            $end = $t;
+            do {
+                $next = $passes->filter(fn ($p) => $p->level >= $level && $p->starts_at->lte($end) && $p->ends_at->gt($end))->max('ends_at');
+                if ($next) {
+                    $end = $next;
+                }
+            } while ($next);
+
+            // Unless a better one starts first.
+            $higher = $passes->filter(fn ($p) => $p->level > $level && $p->starts_at->gt($t) && $p->starts_at->lt($end))->min('starts_at');
+            if ($higher) {
+                $end = $higher;
+            }
+
+            $steps[] = [
+                'level' => $level,
+                'until' => $end,
+                'name' => $covering->firstWhere('level', $level)?->payment?->package?->name ?? 'Top-up',
+            ];
+            $t = $end;
+        }
+
+        return $steps;
+    }
+
     /** The passes running now. */
     public function scopeRunning($query)
     {
