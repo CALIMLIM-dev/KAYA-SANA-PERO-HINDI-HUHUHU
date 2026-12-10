@@ -28,6 +28,8 @@ Route::get('/', fn () => redirect()->route('admin.login'));
 // screen, which links to them by URL — see LegalController.
 Route::get('/terms', [LegalController::class, 'terms'])->name('legal.terms');
 Route::get('/privacy', [LegalController::class, 'privacy'])->name('legal.privacy');
+// Google Play asks for this address: how to delete an account without the app.
+Route::get('/delete-account', [LegalController::class, 'deleteAccount'])->name('legal.delete-account');
 
 // Fallback login route (Laravel's default redirect)
 Route::get('/login', fn () => redirect()->route('admin.login'))->name('login');

@@ -2,6 +2,7 @@ import 'dart:io' show Platform, SocketException;
 import 'dart:typed_data' show BytesBuilder;
 import 'dart:math' show Random, min;
 import 'package:dio/dio.dart';
+import '../../core/constants/store_build.dart';
 import '../../core/network/connection_status.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show MethodChannel;
@@ -194,6 +195,8 @@ class ApiClient {
         // This phone, so a ban reaches it too. See DeviceIds on the server.
         final device = await _deviceId();
         if (device != null) options.headers['X-Device-Id'] = device;
+        // So the server sells Barya the way this build is allowed to.
+        if (StoreBuild.isPlay) options.headers['X-Kaya-Store'] = 'play';
 
         final data = options.data;
         if (data is FormData && options.extra[_whole] != true && data.length > _sendWholeUpTo) {

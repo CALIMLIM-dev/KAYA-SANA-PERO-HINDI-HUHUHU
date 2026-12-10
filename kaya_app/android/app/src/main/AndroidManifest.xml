@@ -6,7 +6,7 @@
     <!-- Lets the app hand a downloaded update to Android's installer, so
          Update Now installs in one step instead of a trip through the
          browser. Not a silent install: the person still taps Install. The
-         Play bundle (KAYA_PLAY_BUILD=1) removes this line again through
+         Play bundle (KAYA_PLAY=true) removes this line again through
          src/play/AndroidManifest.xml, because Play rejects it. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
 

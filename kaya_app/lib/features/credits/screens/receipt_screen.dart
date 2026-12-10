@@ -57,7 +57,11 @@ class ReceiptView extends StatelessWidget {
         _row('Package', '${r['package'] ?? ''}'),
         _row('Barya', '${r['credits'] ?? ''}'),
         _row('Amount', '₱${amount.toStringAsFixed(2)}'),
-        _row('Paid With', r['method'] == 'gcash' ? 'QR Payment' : 'Free Top-up'),
+        _row('Paid With', switch (r['method']) {
+          'gcash' => 'QR Payment',
+          'play' => 'Google Play',
+          _ => 'Free Top-up',
+        }),
         if (r['gcash_ref'] != null) _row('Ref No.', '${r['gcash_ref']}'),
         _row('Status', _status(status), color: _statusColor(status)),
       ],

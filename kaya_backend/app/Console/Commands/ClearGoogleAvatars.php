@@ -20,7 +20,7 @@ use Illuminate\Console\Command;
  * are stored as a path, not a URL, so they are left alone.
  *
  * Nothing is deleted here — no account, no profile, no uploaded file. Only the
- * one column is reset, so it is safe to run on live data, unlike demo:clear.
+ * one column is reset, so it is safe to run on live data.
  */
 class ClearGoogleAvatars extends Command
 {

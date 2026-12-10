@@ -21,7 +21,7 @@
                 <dt class="text-slate-500">Package</dt><dd class="text-slate-800">{{ $payment->package?->name ?? '-' }}</dd>
                 <dt class="text-slate-500">Barya</dt><dd class="text-slate-800">{{ $payment->credits }}</dd>
                 <dt class="text-slate-500">Amount</dt><dd class="text-slate-800 font-semibold">P{{ number_format($payment->amountPhp(), 2) }}</dd>
-                <dt class="text-slate-500">Paid with</dt><dd class="text-slate-800">{{ $payment->method === 'gcash' ? 'QR payment' : 'Free top-up (testing)' }}</dd>
+                <dt class="text-slate-500">Paid with</dt><dd class="text-slate-800">{{ ['gcash' => 'QR payment', 'play' => 'Google Play'][$payment->method] ?? 'Free top-up (testing)' }}</dd>
                 @if ($payment->gcash_ref)
                     <dt class="text-slate-500">Ref No.</dt><dd class="text-slate-800 font-mono">{{ $payment->gcash_ref }}</dd>
                 @endif

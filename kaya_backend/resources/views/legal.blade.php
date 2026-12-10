@@ -44,6 +44,8 @@
         <div class="other">
             @if ($which === 'terms')
                 Looking for our <a href="/privacy">Privacy Policy</a>?
+            @elseif ($which === 'delete')
+                See also our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms and Conditions</a>.
             @else
                 Looking for our <a href="/terms">Terms and Conditions</a>?
             @endif

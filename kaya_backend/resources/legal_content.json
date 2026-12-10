@@ -1,5 +1,5 @@
 {
-    "updated": "30 November 2026",
+    "updated": "10 December 2026",
     "terms": [
         {
             "title": "Who Can Use KAYA",
@@ -59,7 +59,7 @@
         },
         {
             "title": "Paying for a Top-up",
-            "body": "Top-ups are paid through the payment method shown in the app, such as a QR payment or Google Play. While KAYA is being tested, top-ups may be free.\n\nWith a QR payment, you scan KAYA's QR with any app that can pay it, such as GCash, Maya or a bank app, pay the exact price of the package, and send the reference number and a screenshot of the receipt. The Barya is added, and KAYA then checks the payment. If the payment is not found, the Barya is taken back, up to what is left in the wallet, and the account can be given a violation. Sending a reference number for a payment you did not make is fraud and leads to a permanent ban. Only a verified account can top up.\n\nWith Google Play, the Barya is added once Google confirms the payment, and Google's terms apply to the payment itself."
+            "body": "Top-ups are paid through the payment method shown in the app, such as a QR payment or Google Play.\n\nWith a QR payment, you scan KAYA's QR with any app that can pay it, such as GCash, Maya or a bank app, pay the exact price of the package, and send the reference number and a screenshot of the receipt. The Barya is added, and KAYA then checks the payment. If the payment is not found, the Barya is taken back, up to what is left in the wallet, and the account can be given a violation. Sending a reference number for a payment you did not make is fraud and leads to a permanent ban. Only a verified account can top up.\n\nWith Google Play, the Barya is added once Google confirms the payment, and Google's terms apply to the payment itself."
         },
         {
             "title": "Refunds",

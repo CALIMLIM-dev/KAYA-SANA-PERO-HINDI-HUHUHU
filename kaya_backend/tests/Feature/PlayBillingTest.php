@@ -123,6 +123,53 @@ class PlayBillingTest extends TestCase
 
         $this->verify()->assertStatus(403);
     }
+
+    /** A Play Store build, on a server that sells to the APK by QR. */
+    private function playBuild(): static
+    {
+        config(['kaya.credits.billing' => 'gcash']);
+        \App\Models\SystemSetting::updateOrCreate(
+            ['key' => \App\Services\GcashTopUp::QR_SETTING],
+            ['value' => 'payments/qr.png', 'label' => 'Payment QR', 'group' => 'payments'],
+        );
+
+        return $this->actingAs($this->maria, 'sanctum')->withHeader('X-Kaya-Store', 'play');
+    }
+
+    #[Test]
+    public function the_play_build_never_gets_the_qr(): void
+    {
+        $this->playBuild()->getJson('/api/v1/credits/wallet')->assertOk()
+            ->assertJsonPath('data.billing', 'off')
+            ->assertJsonPath('data.gcash', null);
+        $this->postJson('/api/v1/credits/checkout', ['package_id' => $this->package->id])->assertStatus(422);
+        $this->postJson('/api/v1/credits/gcash', ['package_id' => $this->package->id, 'gcash_ref' => 'ABC123456'])
+            ->assertStatus(422)->assertJsonPath('message', 'QR top-ups are not open right now.');
+
+        // The APK on the same server still pays by QR.
+        $this->flushHeaders()->getJson('/api/v1/credits/wallet')->assertOk()
+            ->assertJsonPath('data.billing', 'gcash');
+        $this->assertNotNull($this->getJson('/api/v1/credits/wallet')->json('data.gcash'));
+    }
+
+    #[Test]
+    public function the_play_build_buys_through_google_play_while_the_apk_pays_by_qr(): void
+    {
+        $this->playBuild();
+        $this->verify()->assertStatus(422);
+
+        config(['kaya.credits.play.service_account' => '/some/key.json']);
+        $this->google->purchased('tok-abc', 'barya_60', 'u' . $this->maria->id, 'GPA.9');
+        $this->getJson('/api/v1/credits/wallet')->assertJsonPath('data.billing', 'play');
+        $this->verify()->assertCreated()->assertJsonPath('data.balance', 60);
+        $this->assertSame('play', CreditPayment::sole()->method);
+    }
+
+    #[Test]
+    public function the_account_deletion_page_is_public(): void
+    {
+        $this->get('/delete-account')->assertOk()->assertSee('Delete Your KAYA Account')->assertSee('Delete Account');
+    }
 }
 
 /** Google Play, as far as these tests need it. */

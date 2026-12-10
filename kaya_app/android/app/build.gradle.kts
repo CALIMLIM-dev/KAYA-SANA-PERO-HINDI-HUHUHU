@@ -1,3 +1,4 @@
+import java.util.Base64
 import java.util.Properties
 
 plugins {
@@ -13,7 +14,7 @@ plugins {
     machine that builds releases - lose them and Play support has to reset
     the upload key.
 
-    Used only when KAYA_PLAY_BUILD=1 is set, for the Play bundle. The tester
+    Used only for the Play bundle, built with --dart-define=KAYA_PLAY=true. The tester
     APK on GitHub stays on the debug key: Android refuses an update signed
     with a different key ("App not installed"), and Google Sign-In is
     registered to the debug key's fingerprint.
@@ -22,8 +23,13 @@ val keystoreProperties = Properties().apply {
     val file = rootProject.file("key.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
-val hasUploadKey = System.getenv("KAYA_PLAY_BUILD") == "1" &&
-    keystoreProperties.getProperty("storeFile") != null
+// One switch for the app and for Gradle, so the two cannot disagree.
+val isPlayBuild = (project.findProperty("dart-defines") as String?).orEmpty().split(",")
+    .any { it.isNotEmpty() && String(Base64.getDecoder().decode(it)) == "KAYA_PLAY=true" }
+val hasUploadKey = isPlayBuild && keystoreProperties.getProperty("storeFile") != null
+if (isPlayBuild && !hasUploadKey) {
+    throw GradleException("The Play build needs android/key.properties and the upload keystore.")
+}
 
 
 android {
@@ -92,9 +98,8 @@ android {
         }
     }
 
-    // The Play bundle drops the in-app installer permission (Play rejects
-    // apps that install their own updates). Merged over main, release only.
-    if (System.getenv("KAYA_PLAY_BUILD") == "1") {
+    // The Play bundle drops what Play refuses. Merged over main, release only.
+    if (isPlayBuild) {
         sourceSets.getByName("release").manifest.srcFile("src/play/AndroidManifest.xml")
     }
 }

@@ -63,6 +63,7 @@ class CreditPurchase
             'credit_package_id' => $package->id,
             'credits' => $package->credits,
             'amount_centavos' => $package->priceCentavos(),
+            'method' => CreditPayment::METHOD_PLAY,
             'status' => CreditPayment::STATUS_PENDING,
             'provider_session_id' => $key,
         ]);

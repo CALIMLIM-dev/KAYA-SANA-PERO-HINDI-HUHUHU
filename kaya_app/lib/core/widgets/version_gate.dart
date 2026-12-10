@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../constants/app_colors.dart';
 import '../constants/app_version.dart';
+import '../constants/store_build.dart';
 import '../../data/services/api_client.dart';
 import '../services/app_updater.dart';
 
@@ -76,8 +77,12 @@ class VersionGate {
     if (!context.mounted) return;
 
     final required = data['update_required'] == true;
-    final available = data['update_available'] == true;
-    final url = (data['download_url'] ?? '').toString();
+    // Google Play updates its own apps, and a new release reaches it later
+    // than the APK, so only a required update is worth saying there.
+    final available = data['update_available'] == true && !StoreBuild.isPlay;
+    final url = StoreBuild.isPlay
+        ? StoreBuild.page.toString()
+        : (data['download_url'] ?? '').toString();
     final latest = (data['latest_version'] ?? '').toString();
 
     if (!required && !available) return;
@@ -152,12 +157,15 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       _progress = 0;
     });
 
-    final failure = await VersionGate.install(
-      widget.url,
-      (p) {
-        if (mounted) setState(() => _progress = p);
-      },
-    );
+    // A Play build never downloads an APK: the store page opens instead.
+    final failure = StoreBuild.isPlay
+        ? 'Open Google Play to update KAYA.'
+        : await VersionGate.install(
+            widget.url,
+            (p) {
+              if (mounted) setState(() => _progress = p);
+            },
+          );
     if (!mounted) return;
 
     if (failure != null) {

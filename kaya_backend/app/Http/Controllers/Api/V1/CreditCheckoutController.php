@@ -34,10 +34,14 @@ class CreditCheckoutController extends Controller
     public function checkout(Request $request)
     {
         // On the Play Store, Barya is bought through Google Play only.
-        if (config('kaya.credits.billing') === 'play') {
+        $mode = \App\Support\TopUpMode::current();
+        if ($mode === 'play') {
             return $this->fail('Top-ups go through Google Play. Update KAYA from the Play Store.', 422);
         }
-        if (\App\Services\GcashTopUp::enabled()) {
+        if ($mode === 'off') {
+            return $this->fail('Top-ups are not open yet.', 422);
+        }
+        if ($mode === 'gcash') {
             return $this->fail('Top-ups are paid by QR. Update KAYA to top up.', 422);
         }
 
@@ -81,8 +85,8 @@ class CreditCheckoutController extends Controller
         ]);
         $user = $request->user();
 
-        if (config('kaya.credits.billing') !== 'play') {
-            return $this->fail('Top-ups are free while the app is in testing.', 422);
+        if (! \App\Support\TopUpMode::playReady()) {
+            return $this->fail('Google Play top-ups are not open yet.', 422);
         }
 
         $package = CreditPackage::where('play_product_id', $data['product_id'])->where('is_active', true)->first();
@@ -129,7 +133,7 @@ class CreditCheckoutController extends Controller
     */
     public function gcash(Request $request, \App\Services\GcashTopUp $gcash)
     {
-        if (! \App\Services\GcashTopUp::open()) {
+        if (\App\Support\TopUpMode::current() !== 'gcash' || ! \App\Services\GcashTopUp::open()) {
             return $this->fail('QR top-ups are not open right now.', 422);
         }
 

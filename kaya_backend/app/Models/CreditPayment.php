@@ -21,6 +21,7 @@ class CreditPayment extends Model
     /** How it was paid. */
     public const METHOD_FREE = 'free';
     public const METHOD_GCASH = 'gcash';
+    public const METHOD_PLAY = 'play';
 
     /** A GCash top-up, after an admin compares it with the GCash history. */
     public const CHECK_UNCHECKED = 'unchecked';

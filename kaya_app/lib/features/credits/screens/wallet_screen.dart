@@ -247,7 +247,7 @@ class _WalletScreenState extends State<WalletScreen> with WidgetsBindingObserver
                 Text('Top Up', style: _sectionStyle),
                 const SizedBox(height: 12),
                 TopUpSection(
-                  packages: credits.packages,
+                  packages: credits.onSale,
                   rows: credits.comparison,
                   hasToppedUp: credits.hasToppedUp,
                   passUntil: credits.passUntil,
@@ -255,9 +255,7 @@ class _WalletScreenState extends State<WalletScreen> with WidgetsBindingObserver
                   buying: _buying,
                   onBuy: _buy,
                   priceFor: credits.playPrice,
-                  note: credits.usesGcash
-                      ? 'Paid by QR with GCash, Maya or your bank app. Send your receipt and the Barya is added at once.'
-                      : 'Top-ups are free while KAYA is in testing. No payment is taken.',
+                  note: credits.topUpNote,
                 ),
                 const SizedBox(height: 26),
                 // The newest few only. The full history, with this month's

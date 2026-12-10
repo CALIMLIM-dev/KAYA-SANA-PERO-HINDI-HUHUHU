@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
+import '../core/constants/store_build.dart';
 import '../data/services/api_client.dart';
 import '../data/services/play_store.dart';
 import '../core/utils/json_parse.dart';
@@ -305,7 +306,10 @@ class CreditsProvider with ChangeNotifier {
           .map((p) => CreditPackage.fromJson(Map<String, dynamic>.from(p)))
           .toList();
       _billing = '${data['billing'] ?? 'free'}';
-      final gcash = data['gcash'];
+      // A Play build sells through Google Play or not at all, whatever an
+      // older server answers.
+      if (StoreBuild.isPlay && _billing != 'play') _billing = 'off';
+      final gcash = StoreBuild.isPlay ? null : data['gcash'];
       _gcash = gcash is Map ? Map<String, dynamic>.from(gcash) : null;
 
       _hasLoadedOnce = true;
@@ -326,6 +330,23 @@ class CreditsProvider with ChangeNotifier {
 
   /// Whether Barya is bought through Google Play (the server says).
   bool get usesPlay => _billing == 'play';
+
+  /// Packages this app can sell now. Through Google Play, only those it
+  /// knows the price of; nothing while top-ups are not open.
+  List<CreditPackage> get onSale => switch (_billing) {
+        'off' => const [],
+        'play' => _packages.where((p) => _playProducts.containsKey(p.playProductId)).toList(),
+        _ => _packages,
+      };
+
+  /// The line under the packages: how a top-up is paid.
+  String get topUpNote => switch (_billing) {
+        'off' => 'Top-ups are not open yet.',
+        'play' => 'Paid through Google Play. The Barya is added once the payment is confirmed.',
+        _ when usesGcash =>
+          'Paid by QR with GCash, Maya or your bank app. Send your receipt and the Barya is added at once.',
+        _ => 'Top-ups are free while KAYA is in testing. No payment is taken.',
+      };
 
   // ── GCash QR ───────────────────────────────────────────────────────────
 

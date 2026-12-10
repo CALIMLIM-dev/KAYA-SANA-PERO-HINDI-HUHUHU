@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/constants/store_build.dart';
 import 'api_client.dart';
 import 'background_service.dart';
 
@@ -128,6 +129,10 @@ class BackgroundController {
       Doze can defer for hours.
   */
   Future<bool> start({int? applicationId}) async {
+    // Google Play does not allow a service that only waits for messages, so
+    // that build runs one for a hire alone. BackgroundPoll does the rest.
+    if (StoreBuild.isPlay && applicationId == null) return false;
+
     /*
         A tracked hire outranks a notifications-only run.
 

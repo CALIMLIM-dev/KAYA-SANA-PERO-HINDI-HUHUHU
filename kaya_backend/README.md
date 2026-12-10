@@ -18,8 +18,7 @@ php artisan serve
 
 `db:seed` creates the admin account from `ADMIN_EMAIL` and `ADMIN_PASSWORD`
 in `.env`, the job categories and skills, the barya packages and the skill
-checks. `DemoDataSeeder` adds sample accounts and posts for a local database
-and is not run on the server.
+checks.
 
 ## Check
 

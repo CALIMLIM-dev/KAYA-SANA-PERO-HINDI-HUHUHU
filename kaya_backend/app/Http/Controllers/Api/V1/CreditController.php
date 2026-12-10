@@ -143,7 +143,7 @@ class CreditController extends Controller
             ] : null,
             // Paying by GCash QR: the code to scan, whose name is on it, and
             // the top-up still being checked, if any (one at a time).
-            'gcash' => \App\Services\GcashTopUp::open() ? [
+            'gcash' => \App\Support\TopUpMode::current() === 'gcash' && \App\Services\GcashTopUp::open() ? [
                 'qr_url' => \App\Services\GcashTopUp::qrUrl(),
                 'name'   => \App\Services\GcashTopUp::receiverName(),
                 'waiting' => ($w = \App\Services\GcashTopUp::waiting($user)) ? self::receipt($w) : null,
@@ -195,8 +195,8 @@ class CreditController extends Controller
                 // The product to buy in Google Play when billing is 'play'.
                 'play_product_id' => $p->play_product_id,
             ]),
-            // 'free' (testing: credited at once) or 'play' (Google Play Billing).
-            'billing' => config('kaya.credits.billing'),
+            // How this app buys Barya: free, gcash, play or off. See TopUpMode.
+            'billing' => \App\Support\TopUpMode::current(),
         ]);
     }
 

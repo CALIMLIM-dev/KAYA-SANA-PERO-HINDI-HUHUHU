@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/store_build.dart';
 import '../../../core/navigation/app_router.dart';
 
 /// Questions people actually ask, answered for the app as it is.
@@ -20,10 +21,16 @@ class FAQScreen extends StatefulWidget {
 }
 
 class _FAQ {
-  const _FAQ(this.question, this.answer);
+  const _FAQ(this.question, this._answer, {this.onPlay});
 
   final String question;
-  final String answer;
+  final String _answer;
+
+  /// The answer in the Google Play build, where it differs. Empty leaves
+  /// the question out.
+  final String? onPlay;
+
+  String get answer => StoreBuild.isPlay ? onPlay ?? _answer : _answer;
 }
 
 const _groups = <(String, List<_FAQ>)>[
@@ -123,12 +130,15 @@ const _groups = <(String, List<_FAQ>)>[
     _FAQ('How do I top up?',
         'Profile, My Wallet, then choose a package. Scan the QR with GCash, Maya, your bank app or '
             'any app that pays QR Ph, pay the exact price, then send the reference number and a '
-            'screenshot of the receipt. The Barya is added at once. You need a verified account.'),
+            'screenshot of the receipt. The Barya is added at once. You need a verified account.',
+        onPlay: 'Profile, My Wallet, then choose a package and pay through Google Play. The Barya is '
+            'added once the payment is confirmed. You need a verified account.'),
     _FAQ('What happens after I send my receipt?',
         'Your Barya is added at once and the receipt is in My Wallet, Receipts. The KAYA team then '
             'checks the payment arrived. If it did not, the Barya is taken back and the account gets '
             'a violation, so only send a reference number for a payment you made. One top-up waits '
-            'for its check at a time.'),
+            'for its check at a time.',
+        onPlay: ''),
     _FAQ('What does topping up unlock?',
         'Each package opens Top-up features for a number of days, shown on the package. Bigger '
             'packages open more of them and for longer. Buying again adds more days.'),
@@ -189,7 +199,7 @@ class _FAQScreenState extends State<FAQScreen> {
   Widget build(BuildContext context) {
     final groups = [
       for (final (title, items) in _groups)
-        (title, items.where(_matches).toList()),
+        (title, items.where((q) => q.answer.isNotEmpty && _matches(q)).toList()),
     ].where((g) => g.$2.isNotEmpty).toList();
 
     return Scaffold(

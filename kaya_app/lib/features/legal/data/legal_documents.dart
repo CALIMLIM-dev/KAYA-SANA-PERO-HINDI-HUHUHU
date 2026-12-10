@@ -14,11 +14,25 @@
 /// Outside services are described by what they do, not by brand or model.
 library;
 
+import '../../../core/constants/store_build.dart';
+
 class LegalSection {
-  const LegalSection(this.title, this.body);
+  const LegalSection(this.title, this._body);
 
   final String title;
-  final String body;
+  final String _body;
+
+  String get body => StoreBuild.isPlay ? _forPlay(_body) : _body;
+
+  /// Google Play does not allow an app to point at another way of paying, so
+  /// that build leaves out the QR. The website keeps the whole text.
+  static String _forPlay(String body) => body
+      .split('\n\n')
+      .where((p) => !p.startsWith('With a QR payment'))
+      .join('\n\n')
+      .replaceAll(', such as a QR payment or Google Play', '')
+      .replaceAll('QR payment apps and Google Play', 'Google Play')
+      .replaceAll(RegExp(r'A top-up paid by QR.*?(?=We keep a record)'), '');
 }
 
 class LegalDocument {
@@ -36,7 +50,7 @@ class LegalDocuments {
 
   /// Shown on both surfaces, and recorded with every consent as the version
   /// agreed to. Update whenever the text below changes.
-  static const String lastUpdated = '30 November 2026';
+  static const String lastUpdated = '10 December 2026';
 
   /// The Terms section the Refund Policy rows open on.
   static const String refundsSection = 'Refunds';
@@ -102,7 +116,7 @@ class LegalDocuments {
       ),
       LegalSection(
         'Paying for a Top-up',
-        'Top-ups are paid through the payment method shown in the app, such as a QR payment or Google Play. While KAYA is being tested, top-ups may be free.\n\nWith a QR payment, you scan KAYA\'s QR with any app that can pay it, such as GCash, Maya or a bank app, pay the exact price of the package, and send the reference number and a screenshot of the receipt. The Barya is added, and KAYA then checks the payment. If the payment is not found, the Barya is taken back, up to what is left in the wallet, and the account can be given a violation. Sending a reference number for a payment you did not make is fraud and leads to a permanent ban. Only a verified account can top up.\n\nWith Google Play, the Barya is added once Google confirms the payment, and Google\'s terms apply to the payment itself.',
+        'Top-ups are paid through the payment method shown in the app, such as a QR payment or Google Play.\n\nWith a QR payment, you scan KAYA\'s QR with any app that can pay it, such as GCash, Maya or a bank app, pay the exact price of the package, and send the reference number and a screenshot of the receipt. The Barya is added, and KAYA then checks the payment. If the payment is not found, the Barya is taken back, up to what is left in the wallet, and the account can be given a violation. Sending a reference number for a payment you did not make is fraud and leads to a permanent ban. Only a verified account can top up.\n\nWith Google Play, the Barya is added once Google confirms the payment, and Google\'s terms apply to the payment itself.',
       ),
       LegalSection(
         'Refunds',

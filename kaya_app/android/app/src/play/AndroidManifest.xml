@@ -1,8 +1,21 @@
-<!-- Merged over the main manifest only when KAYA_PLAY_BUILD=1 (see
-     build.gradle.kts). Google Play rejects an app that installs its own
-     updates, so the Play bundle drops the permission; VersionGate then
-     falls back to opening the store page. -->
+<!-- Merged over the main manifest only for the Play bundle
+     (dart-define KAYA_PLAY=true, see build.gradle.kts). Google Play refuses:
+     - an app that installs its own updates;
+     - access to every photo, video and song on the phone, which open_filex
+       asks for and KAYA never uses (the photo picker needs no permission);
+     - a service that only waits for messages, so the one here runs for
+       location sharing on a hire and nothing else. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" tools:node="remove"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" tools:node="remove"/>
+    <application>
+        <service
+            android:name="com.pravera.flutter_foreground_task.service.ForegroundService"
+            android:foregroundServiceType="location"
+            tools:replace="android:foregroundServiceType" />
+    </application>
 </manifest>
